@@ -46,6 +46,7 @@ class SiteSyncController extends Controller
         $decodedBody = json_decode($rawBody, true);
         $jsonError = json_last_error_msg();
 
+        /*
         \Log::info('Zoho site sync input', [
             'content_type' => $request->header('Content-Type'),
             'body_bytes' => strlen($rawBody),
@@ -56,7 +57,7 @@ class SiteSyncController extends Controller
                 : null,
             'parsed_code' => $request->input('code'),
             'parsed_keys' => array_keys($request->all()),
-        ]);
+        ]);*/
 
         // Debug
         $save_enabled = true;
