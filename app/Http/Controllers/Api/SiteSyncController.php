@@ -41,12 +41,21 @@ class SiteSyncController extends Controller
     {
         $site_request = request()->all();
         // Temporary diagnostic — log only the required sync fields.
+        // Temporary diagnostic — inspect JSON without logging client details.
+        $rawBody = $request->getContent();
+        $decodedBody = json_decode($rawBody, true);
+        $jsonError = json_last_error_msg();
+
         \Log::info('Zoho site sync input', [
             'content_type' => $request->header('Content-Type'),
-            'code' => $request->input('code'),
-            'company_id' => $request->input('company_id'),
-            'job_stage' => $request->input('job_stage'),
-            'draftsperson_cc' => $request->input('draftsperson_cc'),
+            'body_bytes' => strlen($rawBody),
+            'json_error' => $jsonError,
+            'decoded_type' => gettype($decodedBody),
+            'decoded_code' => is_array($decodedBody)
+                ? ($decodedBody['code'] ?? null)
+                : null,
+            'parsed_code' => $request->input('code'),
+            'parsed_keys' => array_keys($request->all()),
         ]);
 
         // Debug
