@@ -40,6 +40,14 @@ class SiteSyncController extends Controller
     public function store(Request $request)
     {
         $site_request = request()->all();
+        // Temporary diagnostic — log only the required sync fields.
+        \Log::info('Zoho site sync input', [
+            'content_type' => $request->header('Content-Type'),
+            'code' => $request->input('code'),
+            'company_id' => $request->input('company_id'),
+            'job_stage' => $request->input('job_stage'),
+            'draftsperson_cc' => $request->input('draftsperson_cc'),
+        ]);
 
         // Debug
         $save_enabled = true;
