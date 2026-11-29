@@ -29,8 +29,44 @@
             .sws-attachments__upload {
                 padding: 15px;
                 margin-bottom: 15px;
-                background: #f7f7f7;
+                background-color: #f7f7f7;
                 border: 1px solid #e5e5e5;
+            }
+
+            .sws-attachments .filepond--root {
+                min-height: 120px;
+                margin-bottom: 0;
+            }
+
+            .sws-attachments .filepond--drop-label {
+                top: 0;
+                right: 0;
+                bottom: 0;
+                height: auto !important;
+                min-height: 120px !important;
+                box-sizing: border-box;
+                background-color: #f7f7f7 !important;
+                border: 1px dotted #999;
+            }
+
+            .sws-attachments .filepond--panel-root {
+                background-color: #f7f7f7 !important;
+                border: 0;
+                border-radius: 0;
+                transition: background-color 150ms ease-in-out;
+            }
+
+            .sws-attachments .filepond--hopper[data-hopper-state="drag-over"] .filepond--panel-root {
+                background-color: #d8eff0;
+            }
+
+            .sws-attachments .filepond--hopper[data-hopper-state="drag-over"] .filepond--drop-label {
+                background-color: #d8eff0 !important;
+            }
+
+            .sws-attachments__upload-note {
+                display: block;
+                margin-top: 8px;
             }
 
             .sws-attachments__images {
@@ -248,7 +284,7 @@
             <div x-show="uploading" x-cloak class="text-muted"><i class="fa fa-spinner fa-spin"></i> Uploading and saving attachments…</div>
             @error('upload')
             <div class="font-red">{{ $message }}</div> @enderror
-            <small class="text-muted">Files save automatically when each upload completes. Maximum 20 MB per file.</small>
+            <small class="sws-attachments__upload-note text-muted">Files save automatically when each upload completes. Maximum 20 MB per file.</small>
         </div>
     @endif
 
