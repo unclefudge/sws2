@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Misc;
 
 use App\Http\Controllers\Controller;
+use App\Models\Misc\WebsiteEnquiryFormSetting;
 use App\Models\Misc\WebsiteFormSubmission;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Yajra\Datatables\Datatables;
 
 class WebsiteFormSubmissionController extends Controller
@@ -12,6 +15,83 @@ class WebsiteFormSubmissionController extends Controller
     public function index()
     {
         return view('manage/settings/client-enquiry-form/list', ['formOptions' => $this->formOptions(), 'statusOptions' => $this->statusOptions(),]);
+    }
+
+    public function editConfig()
+    {
+        $formOptions = $this->formOptions();
+        $defaultMessages = [
+            'request_designer_visit' => 'Thank you for your enquiry. We will be in touch shortly.',
+            'request_fixed_price_quotation' => 'Thank you for your fixed price quotation request. We will be in touch shortly.',
+        ];
+
+        $settings = [];
+        foreach ($formOptions as $formKey => $label) {
+            $settings[$formKey] = WebsiteEnquiryFormSetting::firstOrCreate(
+                ['form_key' => $formKey],
+                ['standard_message' => $defaultMessages[$formKey]]
+            );
+        }
+
+        return view('manage/settings/client-enquiry-form/config', compact('formOptions', 'settings'));
+    }
+
+    public function saveConfig(Request $request)
+    {
+        $formOptions = $this->formOptions();
+        $rules = [];
+
+        foreach ($formOptions as $formKey => $label) {
+            $rules["forms.$formKey.standard_message"] = ['required', 'string', 'max:4000'];
+            $rules["forms.$formKey.temporary_message"] = ['nullable', 'string', 'max:4000'];
+            $rules["forms.$formKey.temporary_start_at"] = ['nullable', 'date_format:Y-m-d\\TH:i'];
+            $rules["forms.$formKey.temporary_end_at"] = ['nullable', 'date_format:Y-m-d\\TH:i'];
+        }
+
+        $validator = Validator::make($request->all(), $rules);
+        $validator->after(function ($validator) use ($request, $formOptions) {
+            foreach ($formOptions as $formKey => $label) {
+                $form = $request->input("forms.$formKey", []);
+                $hasTemporarySetting = filled($form['temporary_message'] ?? null)
+                    || filled($form['temporary_start_at'] ?? null)
+                    || filled($form['temporary_end_at'] ?? null);
+
+                if ($hasTemporarySetting && (
+                    blank($form['temporary_message'] ?? null)
+                    || blank($form['temporary_start_at'] ?? null)
+                    || blank($form['temporary_end_at'] ?? null)
+                )) {
+                    $validator->errors()->add("forms.$formKey.temporary_message", 'Enter the temporary message, start date and return date together, or clear all three fields.');
+                    continue;
+                }
+
+                if (!empty($form['temporary_start_at']) && !empty($form['temporary_end_at'])
+                    && $form['temporary_end_at'] <= $form['temporary_start_at']) {
+                    $validator->errors()->add("forms.$formKey.temporary_end_at", 'The return date must be after the start date.');
+                }
+            }
+        });
+
+        $validated = $validator->validate();
+
+        foreach ($formOptions as $formKey => $label) {
+            $form = $validated['forms'][$formKey];
+            WebsiteEnquiryFormSetting::updateOrCreate(
+                ['form_key' => $formKey],
+                [
+                    'standard_message' => $form['standard_message'],
+                    'temporary_message' => $form['temporary_message'] ?: null,
+                    'temporary_start_at' => $form['temporary_start_at']
+                        ? Carbon::createFromFormat('Y-m-d\\TH:i', $form['temporary_start_at'], config('app.timezone'))->format('Y-m-d H:i:s')
+                        : null,
+                    'temporary_end_at' => $form['temporary_end_at']
+                        ? Carbon::createFromFormat('Y-m-d\\TH:i', $form['temporary_end_at'], config('app.timezone'))->format('Y-m-d H:i:s')
+                        : null,
+                ]
+            );
+        }
+
+        return redirect('/settings/client-enquiry-form/config')->with('success', 'Enquiry form messages updated.');
     }
 
     public function getSubmissions(Request $request)

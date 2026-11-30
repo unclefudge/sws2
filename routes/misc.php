@@ -265,6 +265,8 @@ Route::get('settings/designer-postcode/dt/postcodes', [\App\Http\Controllers\Mis
 // Website Form Submission
 Route::get('settings/client-enquiry-form', [\App\Http\Controllers\Misc\WebsiteFormSubmissionController::class, 'index']);
 Route::get('settings/client-enquiry-form/dt/submissions', [\App\Http\Controllers\Misc\WebsiteFormSubmissionController::class, 'getSubmissions']);
+Route::get('settings/client-enquiry-form/config', [\App\Http\Controllers\Misc\WebsiteFormSubmissionController::class, 'editConfig']);
+Route::post('settings/client-enquiry-form/config', [\App\Http\Controllers\Misc\WebsiteFormSubmissionController::class, 'saveConfig']);
 Route::get('settings/client-enquiry-form/{id}', [\App\Http\Controllers\Misc\WebsiteFormSubmissionController::class, 'show']);
 
 // Configuration

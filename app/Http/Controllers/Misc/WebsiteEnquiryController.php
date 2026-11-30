@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Misc;
 use App\Http\Controllers\Controller;
 use App\Mail\Misc\RequestDesignerSubmitted;
 use App\Models\Misc\DesignerPostcode;
+use App\Models\Misc\WebsiteEnquiryFormSetting;
 use App\Models\Misc\WebsiteFormSubmission;
 use App\Services\Zoho\ZohoCrmService;
 use Illuminate\Http\Request;
@@ -76,7 +77,7 @@ class WebsiteEnquiryController extends Controller
      */
     protected function getFormConfig(string $formType): array
     {
-        return match ($formType) {
+        $config = match ($formType) {
             'fixed_price' => [
                 'form_type' => 'fixed_price',
                 'form_key' => 'request_fixed_price_quotation',
@@ -117,6 +118,13 @@ class WebsiteEnquiryController extends Controller
                 'staff_step_one_url' => '/wp/staff/request-designer/step-one',
             ],
         };
+
+        $config['success_message'] = WebsiteEnquiryFormSetting::messageFor(
+            $config['form_key'],
+            $config['success_message']
+        );
+
+        return $config;
     }
 
     /**
