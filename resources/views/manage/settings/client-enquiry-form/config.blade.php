@@ -24,10 +24,6 @@
                             @csrf
                             @include('form-error')
 
-                            @if (session('success'))
-                                <div class="alert alert-success">{{ session('success') }}</div>
-                            @endif
-
                             <div class="form-body">
                                 @foreach ($formOptions as $formKey => $formLabel)
                                     @php($setting = $settings[$formKey])

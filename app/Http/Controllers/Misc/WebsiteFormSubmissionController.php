@@ -8,6 +8,7 @@ use App\Models\Misc\WebsiteFormSubmission;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use nilsenj\Toastr\Facades\Toastr;
 use Yajra\Datatables\Datatables;
 
 class WebsiteFormSubmissionController extends Controller
@@ -57,10 +58,10 @@ class WebsiteFormSubmissionController extends Controller
                     || filled($form['temporary_end_at'] ?? null);
 
                 if ($hasTemporarySetting && (
-                    blank($form['temporary_message'] ?? null)
-                    || blank($form['temporary_start_at'] ?? null)
-                    || blank($form['temporary_end_at'] ?? null)
-                )) {
+                        blank($form['temporary_message'] ?? null)
+                        || blank($form['temporary_start_at'] ?? null)
+                        || blank($form['temporary_end_at'] ?? null)
+                    )) {
                     $validator->errors()->add("forms.$formKey.temporary_message", 'Enter the temporary message, start date and return date together, or clear all three fields.');
                     continue;
                 }
@@ -90,6 +91,8 @@ class WebsiteFormSubmissionController extends Controller
                 ]
             );
         }
+
+        Toastr::success("Saved config");
 
         return redirect('/settings/client-enquiry-form/config')->with('success', 'Enquiry form messages updated.');
     }
