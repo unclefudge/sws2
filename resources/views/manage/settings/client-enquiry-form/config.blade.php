@@ -29,7 +29,7 @@
                             @endif
 
                             <div class="form-body">
-                                <p>Set the usual message for each form. You can also schedule a temporary message. It will appear from the start date and switch back to the standard message at the return date. Schedule times use the application timezone ({{ config('app.timezone') }}).</p>
+                                <p>Set the usual message for each form. You can also schedule a temporary message. It will appear from the start date and switch back to the standard message at the return date.</p>
 
                                 @foreach ($formOptions as $formKey => $formLabel)
                                     @php($setting = $settings[$formKey])
