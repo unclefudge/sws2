@@ -19,7 +19,7 @@
                             <span class="caption-subject bold uppercase font-green-haze">Client Enquiry Form Submissions</span>
                         </div>
                         <div class="actions">
-                            <a class="btn btn-circle green btn-outline btn-sm" href="/settings/client-enquiry-form/config">Config</a>
+                            <a class="btn btn-circle green btn-outline btn-sm" href="/settings/client-enquiry-form/config">Settings</a>
                             <a class="btn btn-circle green btn-outline btn-sm" href="/wp/staff/request-designer-form" data-original-title="Sybmission">Designer Visit Form</a>
                         </div>
                     </div>
