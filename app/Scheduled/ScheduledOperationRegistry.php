@@ -83,6 +83,11 @@ class ScheduledOperationRegistry
         return $this->defaultFor($key)['dynamicRecipients'] ?? [];
     }
 
+    public function configuredCcOnly(string $key): bool
+    {
+        return $this->defaultFor($key)['configuredCcOnly'] ?? false;
+    }
+
     public function sendsEmailFor(string $key): bool
     {
         return (bool) ($this->defaultFor($key)['sendsEmail'] ?? true);
@@ -378,6 +383,7 @@ class ScheduledOperationRegistry
             $definition['dynamicRecipients'] = $this->normaliseDynamicRecipientDefinitions(
                 $metadata['dynamicRecipients'] ?? []
             );
+            $definition['configuredCcOnly'] = $metadata['configuredCcOnly'] ?? false;
             $definitions->put($key, $definition);
         }
 

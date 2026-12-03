@@ -53,7 +53,7 @@ class TodoTasks extends Component
             $this->activeRecord = 'all';
         }
 
-        $cachedPerPage = (int) Cache::get($this->perPageCacheKey(), 25);
+        $cachedPerPage = (int)Cache::get($this->perPageCacheKey(), 25);
         $this->perPage = in_array($cachedPerPage, self::PER_PAGE_OPTIONS, true) ? $cachedPerPage : 25;
     }
 
@@ -90,7 +90,7 @@ class TodoTasks extends Component
 
     public function updatedPerPage($value): void
     {
-        $perPage = (int) $value;
+        $perPage = (int)$value;
         $this->perPage = in_array($perPage, self::PER_PAGE_OPTIONS, true) ? $perPage : 25;
 
         Cache::forever($this->perPageCacheKey(), $this->perPage);
@@ -221,7 +221,7 @@ class TodoTasks extends Component
     {
         $allowed = collect($this->data()[0] ?? [])
             ->pluck('id')
-            ->map(fn ($id) => (int) $id)
+            ->map(fn($id) => (int)$id)
             ->all();
 
         return array_values(array_intersect(
@@ -256,7 +256,7 @@ class TodoTasks extends Component
         $options = [];
 
         foreach ($rows as $row) {
-            $options[(string) $row['value']] = $row['text'];
+            $options[(string)$row['value']] = $row['text'];
         }
 
         return $options;
@@ -287,8 +287,8 @@ class TodoTasks extends Component
 
         if ($search !== '') {
             $rows = $rows->filter(function ($task) use ($search) {
-                return str_contains(mb_strtolower((string) $task['title']), $search)
-                    || str_contains(mb_strtolower((string) $task['assigned_names']), $search);
+                return str_contains(mb_strtolower((string)$task['title']), $search)
+                    || str_contains(mb_strtolower((string)$task['assigned_names']), $search);
             });
         }
 
@@ -308,7 +308,7 @@ class TodoTasks extends Component
 
         if ($this->username !== 'all') {
             $username = $this->username;
-            $rows = $rows->filter(fn ($task) => str_contains((string) $task['assigned_names'], $username));
+            $rows = $rows->filter(fn($task) => str_contains((string)$task['assigned_names'], $username));
         }
 
         if (!$this->inactive) {
@@ -316,14 +316,14 @@ class TodoTasks extends Component
                 $rows = $rows->where('type', $this->taskType);
             }
 
-            $rows = $rows->where('active', (int) $this->activeRecord);
+            $rows = $rows->where('active', (int)$this->activeRecord);
         }
 
         $sortKey = $this->sortKey;
         $descending = $this->sortDirection === 'desc';
 
         $rows = $rows->sortBy(
-            fn ($task) => mb_strtolower((string) ($task[$sortKey] ?? '')),
+            fn($task) => mb_strtolower((string)($task[$sortKey] ?? '')),
             SORT_NATURAL,
             $descending
         );

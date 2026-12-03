@@ -8,6 +8,10 @@ use App\User;
 
 class ScheduledRecipientRuleResolver
 {
+    public function __construct(private ScheduledOperationRegistry $registry)
+    {
+    }
+
     /**
      * Resolve database rules to simple channel/address records. Existing
      * handler-controlled recipients are handled separately by the mail event.
@@ -15,6 +19,7 @@ class ScheduledRecipientRuleResolver
     public function resolve(ScheduledOperationDefinition $definition): array
     {
         $resolved = [];
+        $ccOnly = $this->registry->configuredCcOnly($definition->task_key);
 
         foreach ($definition->recipientRules()->where('enabled', true)->get() as $rule) {
             $addresses = match ($rule->source_type) {
@@ -26,7 +31,7 @@ class ScheduledRecipientRuleResolver
 
             foreach ($addresses as $address) {
                 $resolved[] = array_merge($address, [
-                    'type' => $rule->delivery_type,
+                    'type' => $ccOnly ? 'cc' : $rule->delivery_type,
                     'source' => $rule->source_type,
                 ]);
             }

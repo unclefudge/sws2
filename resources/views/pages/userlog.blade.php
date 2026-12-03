@@ -13,23 +13,23 @@
                 </div>
                 <div class="portlet-body">
                     <form method="POST" action="{{ action([\App\Http\Controllers\Misc\PagesController::class, 'userlogAuth']) }}" class="horizontal-form">
-                    @csrf
+                        @csrf
 
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="form-group">
-                                <select id="user" name="user" class="form-control select2" style="width:100%">
-                                    @foreach (\App\User::where('status', 1)->get() as $user)
-                                        <option value="{{ $user->id }}">{{ $user->full_name }} ({{$user->company->name_alias}})</option>
-                                    @endforeach
-                                </select>
-                                
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <select id="user" name="user" class="form-control select2" style="width:100%">
+                                        @foreach (\App\User::where('status', 1)->get() as $user)
+                                            <option value="{{ $user->id }}">{{ $user->full_name }} ({{$user->company->name_alias}})</option>
+                                        @endforeach
+                                    </select>
+
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="form-actions right">
-                        <button type="submit" name="save" class="btn green">Login</button>
-                    </div>
+                        <div class="form-actions right">
+                            <button type="submit" name="save" class="btn green">Login</button>
+                        </div>
                     </form>
                 </div>
             </div>

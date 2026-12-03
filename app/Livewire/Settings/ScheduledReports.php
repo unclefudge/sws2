@@ -34,6 +34,7 @@ class ScheduledReports extends Component
     public ?int $occurrence = 1;
     public ?int $day = 1;
     public array $recipientRules = [];
+    public bool $configuredCcOnly = false;
     public array $dynamicRecipients = [];
     public ?int $logDefinitionId = null;
     public ?int $logRunId = null;
@@ -206,6 +207,7 @@ class ScheduledReports extends Component
         $this->occurrence = (int) ($schedule['occurrence'] ?? 1);
         $this->day = (int) ($schedule['day'] ?? 1);
         $this->dynamicRecipients = $registry->dynamicRecipientsFor($definition->task_key);
+        $this->configuredCcOnly = $registry->configuredCcOnly($definition->task_key);
         $this->recipientRules = $this->editableRecipientRules($definition);
 
         $this->resetValidation();
@@ -219,6 +221,7 @@ class ScheduledReports extends Component
         $this->definitionUpdatedAt = '';
         $this->reportName = '';
         $this->recipientRules = [];
+        $this->configuredCcOnly = false;
         $this->dynamicRecipients = [];
         $this->resetValidation();
     }
@@ -226,7 +229,7 @@ class ScheduledReports extends Component
     public function addRecipientRule(): void
     {
         $this->recipientRules[] = [
-            'delivery_type' => 'to',
+            'delivery_type' => $this->configuredCcOnly ? 'cc' : 'to',
             'source_type' => 'user',
             'source_value' => [],
             'label' => '',
@@ -261,6 +264,8 @@ class ScheduledReports extends Component
         // a required Supervisor/company fallback or invent a new role.
         $this->dynamicRecipients = $registry->dynamicRecipientsFor($definition->task_key);
 
+        $this->configuredCcOnly = $registry->configuredCcOnly($definition->task_key);
+
         $rules = [
             'enabled' => ['boolean'],
             'scheduleType' => ['required', Rule::in($this->clientScheduleTypes())],
@@ -291,7 +296,7 @@ class ScheduledReports extends Component
         $normalisedRules = [];
 
         foreach ($this->recipientRules as $index => $rule) {
-            $delivery = $rule['delivery_type'] ?? '';
+            $delivery = $this->configuredCcOnly ? 'cc' : $rule['delivery_type'];
             $source = $rule['source_type'] ?? '';
             $label = trim((string) ($rule['label'] ?? '')) ?: null;
 

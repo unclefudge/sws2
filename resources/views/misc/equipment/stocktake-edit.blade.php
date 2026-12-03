@@ -22,212 +22,212 @@
                         <form method="POST" action="{{ action([App\Http\Controllers\Misc\EquipmentStocktakeController::class, 'update'], ($location) ? $location->id : '0') }}" class="horizontal-form">
                             @csrf
                             @method('PATCH')
-                        <x-form.hidden name="site_id" :value="($location) ? $location->site_id : null"/>
-                        @include('form-error')
+                            <x-form.hidden name="site_id" :value="($location) ? $location->site_id : null"/>
+                            @include('form-error')
 
-                        <div class="form-body">
-                            <div class="row">
-                                @if ($location)
-                                    <div class="col-md-6"><h3>{!! $location->name !!}</h3></div>
-                                @endif
-                                <div class="col-md-6">
-                                    <div class="form-group {{ $errors->has('location_id') ? 'has-error' : '' }}">
-                                        <label for="location_id" class="control-label">Change Location</label>
-                                        <select id="location_id" name="location_id" class="form-control select2" style="width:100%">
-                                            <option></option>
-                                            <optgroup label="Sites"></optgroup>
-                                            @foreach ($sites as $id => $name)
-                                                <option value="{{ $id }}" {{ ($location && $location->id == $id) ? 'selected' : '' }}>{{ $name }}</option>
-                                            @endforeach
-                                            <optgroup label="Other Locations"></optgroup>
-                                            @foreach ($others as $id => $name)
-                                                <option value="{{ $id }}" {{ ($location && $location->id == $id) ? 'selected' : '' }}>{{ $name }}</option>
-                                            @endforeach
-                                        </select>
-                                        <x-form.error name="location_id"/>
-                                    </div>
-                                </div>
-                            </div>
-
-                            @if ($location && $location->site_id != 25)
-                                <div class="row" id="exclude-div">
-                                    <div class="col-md-12">
-                                        <button class="btn dark pull-right" id="btn-exclude">Exclude some items from stocktake</button>
-                                        <br><br><br>
-                                    </div>
-                                </div>
-                            @endif
-
-                            {{-- Equipment --}}
-                            @if ($location)
-                                <div id="equipment_list">
-                                    <div class="tabbable-line">
-                                        <ul class="nav nav-tabs ">
-                                            @if ($category == 19)
-                                                <li class="active"><a href="#"> Bulk Hardware ({{  $items_count[2] }})</a></li>
-                                            @else
-                                                <li><a href="/equipment/stocktake/{{ $location->id }}/edit/bulkhardware"> Bulk Hardware ({{  $items_count[19] }})</a></li>
-                                            @endif
-                                            @if ($category == 1)
-                                                <li class="active"><a href="#"> General ({{  $items_count[1] }})</a></li>
-                                            @else
-                                                <li><a href="/equipment/stocktake/{{ $location->id }}/edit/general"> General ({{  $items_count[1] }})</a></li>
-                                            @endif
-                                            @if ($category == 3)
-                                                <li class="active"><a href="#"> Materials ({{  $items_count[3] }})</a></li>
-                                            @else
-                                                <li><a href="/equipment/stocktake/{{ $location->id }}/edit/materials"> Materials ({{  $items_count[3] }})</a></li>
-                                            @endif
-                                            @if ($category == 2)
-                                                <li class="active"><a href="#"> Scaffold ({{  $items_count[2] }})</a></li>
-                                            @else
-                                                <li><a href="/equipment/stocktake/{{ $location->id }}/edit/scaffold"> Scaffold ({{  $items_count[2] }})</a></li>
-                                            @endif
-                                        </ul>
-                                    </div>
-                                    <br>
-
-
-                                    {{-- Item List --}}
-                                    <table class="table table-striped table-bordered table-hover order-column">
-                                        <thead>
-                                        <tr class="mytable-header">
-                                            @if ($category == 3)
-                                                <th> Item Category</th>
-                                            @endif
-                                            <th> Item Name</th>
-                                            <th style="width:10%"> Expected</th>
-                                            @if (Auth::user()->allowed2('edit.equipment.stocktake', $location))
-                                                <th style="width:10%"> Actual</th>
-                                                <th style="width:5%" class="excludeitems"> {!! ($location->site_id == 25) ? 'Include' : 'Exclude' !!}</th>
-                                            @endif
-                                        </tr>
-                                        </thead>
-                                        <tbody>
-                                        @if (count($items))
-                                                <?php $x = 0; ?>
-                                            @foreach($items as $loc)
-                                                    <?php $x++; ?>
-                                                <tr class="itemrow-" id="itemrow-{{ $loc->id }}">
-                                                    @if ($category == 3)
-                                                        <td>{{ $loc->item_category_name }}</td>
-                                                    @endif
-                                                    <td>{{ $loc->item_name }}</td>
-                                                    <td>{{ $loc->qty }}</td>
-                                                    <td>
-                                                        <div class="itemactual-" id="itemactual-{{ $loc->id }}">
-                                                            <input type="text" class="form-control" value="{{ $loc->qty }}" id="{{ $loc->id }}-qty" name="{{ $loc->id }}-qty" onkeydown="return isNumber(event)"/>
-                                                            {{--}}
-                                                            <select id="{{ $loc->id }}-qty" name="{{ $loc->id }}-qty" class="form-control bs-select" width="100%">
-                                                                @for ($i = 0; $i < 100; $i++)
-                                                                    <option value="{{ $i }}" @if ($i == $loc->qty) selected @endif>{{ $i }}</option>
-                                                                @endfor
-                                                            </select>
-                                                            --}}
-                                                        </div>
-                                                    </td>
-                                                    <td class="excludeitems">
-                                                        <div class="text-center">
-                                                            <label class="mt-checkbox mt-checkbox-outline">
-                                                                <input type="checkbox" value="{{ $loc->id }}" name="exclude[]" id="itemcheck-{{ $loc->id }}" class="stockitem">
-                                                                <span></span>
-                                                            </label>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            @endforeach
-                                        @endif
-                                        @if (count($items) < 1 || $x < 1)
-                                            <tr>
-                                                <td colspan="4">No items found at current loation.</td>
-                                            </tr>
-                                        @endif
-                                        </tbody>
-                                    </table>
-
-                                    {{-- Additional --}}
-                                    @if (Auth::user()->allowed2('edit.equipment.stocktake', $location))
-                                        <div class="row">
-                                            <div class="col-md-12">
-                                                <button class="btn blue" id="btn-add-item">Additional equipment at location</button>
-                                                <br><br>
-                                            </div>
+                            <div class="form-body">
+                                <div class="row">
+                                    @if ($location)
+                                        <div class="col-md-6"><h3>{!! $location->name !!}</h3></div>
+                                    @endif
+                                    <div class="col-md-6">
+                                        <div class="form-group {{ $errors->has('location_id') ? 'has-error' : '' }}">
+                                            <label for="location_id" class="control-label">Change Location</label>
+                                            <select id="location_id" name="location_id" class="form-control select2" style="width:100%">
+                                                <option></option>
+                                                <optgroup label="Sites"></optgroup>
+                                                @foreach ($sites as $id => $name)
+                                                    <option value="{{ $id }}" {{ ($location && $location->id == $id) ? 'selected' : '' }}>{{ $name }}</option>
+                                                @endforeach
+                                                <optgroup label="Other Locations"></optgroup>
+                                                @foreach ($others as $id => $name)
+                                                    <option value="{{ $id }}" {{ ($location && $location->id == $id) ? 'selected' : '' }}>{{ $name }}</option>
+                                                @endforeach
+                                            </select>
+                                            <x-form.error name="location_id"/>
                                         </div>
+                                    </div>
+                                </div>
 
-                                        {{-- Additional items --}}
-                                        <div style="display: none" id="add-items">
-                                            <h3>Additional Items</h3>
-                                            <table class="table table-striped table-bordered table-hover order-column">
-                                                <thead>
-                                                <tr class="mytable-header">
-                                                    <th> Item Name</th>
-                                                    <th style="width:10%"> Expected</th>
+                                @if ($location && $location->site_id != 25)
+                                    <div class="row" id="exclude-div">
+                                        <div class="col-md-12">
+                                            <button class="btn dark pull-right" id="btn-exclude">Exclude some items from stocktake</button>
+                                            <br><br><br>
+                                        </div>
+                                    </div>
+                                @endif
+
+                                {{-- Equipment --}}
+                                @if ($location)
+                                    <div id="equipment_list">
+                                        <div class="tabbable-line">
+                                            <ul class="nav nav-tabs ">
+                                                @if ($category == 19)
+                                                    <li class="active"><a href="#"> Bulk Hardware ({{  $items_count[2] }})</a></li>
+                                                @else
+                                                    <li><a href="/equipment/stocktake/{{ $location->id }}/edit/bulkhardware"> Bulk Hardware ({{  $items_count[19] }})</a></li>
+                                                @endif
+                                                @if ($category == 1)
+                                                    <li class="active"><a href="#"> General ({{  $items_count[1] }})</a></li>
+                                                @else
+                                                    <li><a href="/equipment/stocktake/{{ $location->id }}/edit/general"> General ({{  $items_count[1] }})</a></li>
+                                                @endif
+                                                @if ($category == 3)
+                                                    <li class="active"><a href="#"> Materials ({{  $items_count[3] }})</a></li>
+                                                @else
+                                                    <li><a href="/equipment/stocktake/{{ $location->id }}/edit/materials"> Materials ({{  $items_count[3] }})</a></li>
+                                                @endif
+                                                @if ($category == 2)
+                                                    <li class="active"><a href="#"> Scaffold ({{  $items_count[2] }})</a></li>
+                                                @else
+                                                    <li><a href="/equipment/stocktake/{{ $location->id }}/edit/scaffold"> Scaffold ({{  $items_count[2] }})</a></li>
+                                                @endif
+                                            </ul>
+                                        </div>
+                                        <br>
+
+
+                                        {{-- Item List --}}
+                                        <table class="table table-striped table-bordered table-hover order-column">
+                                            <thead>
+                                            <tr class="mytable-header">
+                                                @if ($category == 3)
+                                                    <th> Item Category</th>
+                                                @endif
+                                                <th> Item Name</th>
+                                                <th style="width:10%"> Expected</th>
+                                                @if (Auth::user()->allowed2('edit.equipment.stocktake', $location))
                                                     <th style="width:10%"> Actual</th>
                                                     <th style="width:5%" class="excludeitems"> {!! ($location->site_id == 25) ? 'Include' : 'Exclude' !!}</th>
-                                                </tr>
-                                                </thead>
-                                                <tbody>
-                                                    @php($max = ($location->site_id && $location->site_id == 25) ? 10 : 3)
-                                                @for ($x = 1; $x <= $max; $x++)
-                                                    <tr class="add-item" style="display: none">
-                                                        <td colspan="2">
-                                                            <div class="form-group {{ $errors->has($x.'-extra_id') ? 'has-error' : '' }}">
-                                                                <select id="{{ $x }}-extra_id" name="{{ $x }}-extra_id" class="form-control select2 sel_add_item" style="width:100%">
-                                                                    <option value="">Add additional item</option>
-                                                                    @if ($equipment_bul->count())
-                                                                        <optgroup label="Bulk Hardware"></optgroup>
-                                                                        @foreach ($equipment_bul as $item)
-                                                                            <option value="{{ $item->id }}">{{ $item->name }}</option>
-                                                                        @endforeach
-                                                                    @endif
-                                                                    @if ($equipment_gen->count())
-                                                                        <optgroup label="General"></optgroup>
-                                                                        @foreach ($equipment_gen as $item)
-                                                                            <option value="{{ $item->id }}">{{ $item->name }}</option>
-                                                                        @endforeach
-                                                                    @endif
-                                                                    @if ($equipment_mat->count())
-                                                                        <optgroup label="Materials"></optgroup>
-                                                                        @foreach ($equipment_mat as $item)
-                                                                            <option value="{{ $item->id }}">{{ $item->category->name }} - {{ $item->name }}</option>
-                                                                        @endforeach
-                                                                    @endif
-                                                                    @if ($equipment_sca->count())
-                                                                        <optgroup label="Scaffold"></optgroup>
-                                                                        @foreach ($equipment_sca as $item)
-                                                                            <option value="{{ $item->id }}">{{ $item->name }}</option>
-                                                                        @endforeach
-                                                                    @endif
-                                                                </select>
-                                                                <x-form.error :name="$x.'-extra_id'"/>
-                                                            </div>
-                                                        </td>
+                                                @endif
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                            @if (count($items))
+                                                    <?php $x = 0; ?>
+                                                @foreach($items as $loc)
+                                                        <?php $x++; ?>
+                                                    <tr class="itemrow-" id="itemrow-{{ $loc->id }}">
+                                                        @if ($category == 3)
+                                                            <td>{{ $loc->item_category_name }}</td>
+                                                        @endif
+                                                        <td>{{ $loc->item_name }}</td>
+                                                        <td>{{ $loc->qty }}</td>
                                                         <td>
-                                                            <div class="form-group {{ $errors->has($x.'-extra_qty') ? 'has-error' : '' }}">
-                                                                <select id="{{ $x }}-extra_qty" name="{{ $x }}-extra_qty" class="form-control bs-select" style="width:100%">
-                                                                    @for ($i = 0; $i < 1000; $i++)
-                                                                        <option value="{{ $i }}">{{ $i }}</option>
+                                                            <div class="itemactual-" id="itemactual-{{ $loc->id }}">
+                                                                <input type="text" class="form-control" value="{{ $loc->qty }}" id="{{ $loc->id }}-qty" name="{{ $loc->id }}-qty" onkeydown="return isNumber(event)"/>
+                                                                {{--}}
+                                                                <select id="{{ $loc->id }}-qty" name="{{ $loc->id }}-qty" class="form-control bs-select" width="100%">
+                                                                    @for ($i = 0; $i < 100; $i++)
+                                                                        <option value="{{ $i }}" @if ($i == $loc->qty) selected @endif>{{ $i }}</option>
                                                                     @endfor
                                                                 </select>
-                                                                <x-form.error :name="$x.'-extra_qty'"/>
+                                                                --}}
+                                                            </div>
+                                                        </td>
+                                                        <td class="excludeitems">
+                                                            <div class="text-center">
+                                                                <label class="mt-checkbox mt-checkbox-outline">
+                                                                    <input type="checkbox" value="{{ $loc->id }}" name="exclude[]" id="itemcheck-{{ $loc->id }}" class="stockitem">
+                                                                    <span></span>
+                                                                </label>
                                                             </div>
                                                         </td>
                                                     </tr>
-                                                @endfor
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    @endif
-                                </div>
-                            @endif
-                        </div>
+                                                @endforeach
+                                            @endif
+                                            @if (count($items) < 1 || $x < 1)
+                                                <tr>
+                                                    <td colspan="4">No items found at current loation.</td>
+                                                </tr>
+                                            @endif
+                                            </tbody>
+                                        </table>
 
-                        <div class="form-actions right">
-                            <a href="/equipment/inventory" class="btn default"> Back</a>
-                            @if ($location && Auth::user()->allowed2('edit.equipment.stocktake', $location))
-                                <button type="submit" name="save" value="save" class="btn green">Save</button>
-                            @endif
-                        </div>
+                                        {{-- Additional --}}
+                                        @if (Auth::user()->allowed2('edit.equipment.stocktake', $location))
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <button class="btn blue" id="btn-add-item">Additional equipment at location</button>
+                                                    <br><br>
+                                                </div>
+                                            </div>
+
+                                            {{-- Additional items --}}
+                                            <div style="display: none" id="add-items">
+                                                <h3>Additional Items</h3>
+                                                <table class="table table-striped table-bordered table-hover order-column">
+                                                    <thead>
+                                                    <tr class="mytable-header">
+                                                        <th> Item Name</th>
+                                                        <th style="width:10%"> Expected</th>
+                                                        <th style="width:10%"> Actual</th>
+                                                        <th style="width:5%" class="excludeitems"> {!! ($location->site_id == 25) ? 'Include' : 'Exclude' !!}</th>
+                                                    </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                    @php($max = ($location->site_id && $location->site_id == 25) ? 10 : 3)
+                                                    @for ($x = 1; $x <= $max; $x++)
+                                                        <tr class="add-item" style="display: none">
+                                                            <td colspan="2">
+                                                                <div class="form-group {{ $errors->has($x.'-extra_id') ? 'has-error' : '' }}">
+                                                                    <select id="{{ $x }}-extra_id" name="{{ $x }}-extra_id" class="form-control select2 sel_add_item" style="width:100%">
+                                                                        <option value="">Add additional item</option>
+                                                                        @if ($equipment_bul->count())
+                                                                            <optgroup label="Bulk Hardware"></optgroup>
+                                                                            @foreach ($equipment_bul as $item)
+                                                                                <option value="{{ $item->id }}">{{ $item->name }}</option>
+                                                                            @endforeach
+                                                                        @endif
+                                                                        @if ($equipment_gen->count())
+                                                                            <optgroup label="General"></optgroup>
+                                                                            @foreach ($equipment_gen as $item)
+                                                                                <option value="{{ $item->id }}">{{ $item->name }}</option>
+                                                                            @endforeach
+                                                                        @endif
+                                                                        @if ($equipment_mat->count())
+                                                                            <optgroup label="Materials"></optgroup>
+                                                                            @foreach ($equipment_mat as $item)
+                                                                                <option value="{{ $item->id }}">{{ $item->category->name }} - {{ $item->name }}</option>
+                                                                            @endforeach
+                                                                        @endif
+                                                                        @if ($equipment_sca->count())
+                                                                            <optgroup label="Scaffold"></optgroup>
+                                                                            @foreach ($equipment_sca as $item)
+                                                                                <option value="{{ $item->id }}">{{ $item->name }}</option>
+                                                                            @endforeach
+                                                                        @endif
+                                                                    </select>
+                                                                    <x-form.error :name="$x.'-extra_id'"/>
+                                                                </div>
+                                                            </td>
+                                                            <td>
+                                                                <div class="form-group {{ $errors->has($x.'-extra_qty') ? 'has-error' : '' }}">
+                                                                    <select id="{{ $x }}-extra_qty" name="{{ $x }}-extra_qty" class="form-control bs-select" style="width:100%">
+                                                                        @for ($i = 0; $i < 1000; $i++)
+                                                                            <option value="{{ $i }}">{{ $i }}</option>
+                                                                        @endfor
+                                                                    </select>
+                                                                    <x-form.error :name="$x.'-extra_qty'"/>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    @endfor
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        @endif
+                                    </div>
+                                @endif
+                            </div>
+
+                            <div class="form-actions right">
+                                <a href="/equipment/inventory" class="btn default"> Back</a>
+                                @if ($location && Auth::user()->allowed2('edit.equipment.stocktake', $location))
+                                    <button type="submit" name="save" value="save" class="btn green">Save</button>
+                                @endif
+                            </div>
                     </div>
                     </form>
 

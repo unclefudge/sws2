@@ -456,8 +456,8 @@ class SiteFocController extends Controller
 
         $item_request = $request->only(['name', 'notes', 'category_id', 'assigned_to', 'status']);
 
-        if ((int) ($item_request['status'] ?? $item->status) === SiteFocItem::STATUS_DEFECTIVE) {
-            $categoryId = (int) ($item_request['category_id'] ?? $item->category_id);
+        if ((int)($item_request['status'] ?? $item->status) === SiteFocItem::STATUS_DEFECTIVE) {
+            $categoryId = (int)($item_request['category_id'] ?? $item->category_id);
             $isInspections = Category::whereKey($categoryId)
                 ->where('type', 'foc_item')
                 ->whereRaw('LOWER(name) = ?', ['inspections'])
@@ -491,15 +491,15 @@ class SiteFocController extends Controller
 
         // Update resolve date if just modified
         if (request('status') != $status_orig) {
-            if ((int) request('status') !== SiteFocItem::STATUS_COMPLETED) {
-                $item->status = (int) request('status');
+            if ((int)request('status') !== SiteFocItem::STATUS_COMPLETED) {
+                $item->status = (int)request('status');
                 $item->sign_by = null;
                 $item->sign_at = null;
                 $item->save();
                 //$action = Action::create(['action' => "FOC Item has been mark as NOT completed", 'table' => 'site_foc', 'table_id' => $foc->id]);
             } else {
                 // Item completed
-                if ((int) $item_request['status'] === SiteFocItem::STATUS_COMPLETED && (int) $item->status !== SiteFocItem::STATUS_COMPLETED) {
+                if ((int)$item_request['status'] === SiteFocItem::STATUS_COMPLETED && (int)$item->status !== SiteFocItem::STATUS_COMPLETED) {
                     $item_request['sign_by'] = Auth::user()->id;
                     $item_request['sign_at'] = Carbon::now()->toDateTimeString();
                     //$action = Action::create(['action' => "FOC Item has been completed", 'table' => 'site_foc', 'table_id' => $foc->id]);
@@ -572,10 +572,10 @@ class SiteFocController extends Controller
             return view('errors/404');
 
         $cats = Category::where('type', 'foc_item')->where('status', 1)->orderBy('order')->get();
-        $usedCategoryIds = SiteFocItem::whereIn('category_id', $cats->pluck('id'))->distinct()->pluck('category_id')->map(fn ($id) => (int) $id)->all();
+        $usedCategoryIds = SiteFocItem::whereIn('category_id', $cats->pluck('id'))->distinct()->pluck('category_id')->map(fn($id) => (int)$id)->all();
 
         $cats->each(function ($cat) use ($usedCategoryIds) {
-            $cat->setAttribute('in_use', in_array((int) $cat->id, $usedCategoryIds, true));
+            $cat->setAttribute('in_use', in_array((int)$cat->id, $usedCategoryIds, true));
         });
 
         return view('site/foc/settings-categories', compact('cats'));
@@ -587,7 +587,7 @@ class SiteFocController extends Controller
             return view('errors/404');
 
         $validated = $request->validate(['create_name' => ['required', 'string', 'max:255']], ['create_name.required' => 'The name field is required.']);
-        $order = (int) Category::where('type', 'foc_item')->where('status', 1)->max('order') + 1;
+        $order = (int)Category::where('type', 'foc_item')->where('status', 1)->max('order') + 1;
 
         Category::create([
             'type' => 'foc_item',
@@ -623,7 +623,7 @@ class SiteFocController extends Controller
 
         $validated = $request->validate(['category_ids' => ['required', 'array'], 'category_ids.*' => ['required', 'integer', 'distinct']]);
         $categoryIds = array_map('intval', $validated['category_ids']);
-        $activeIds = Category::where('type', 'foc_item')->where('status', 1)->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $activeIds = Category::where('type', 'foc_item')->where('status', 1)->pluck('id')->map(fn($id) => (int)$id)->all();
 
         $submittedIds = $categoryIds;
         sort($submittedIds);

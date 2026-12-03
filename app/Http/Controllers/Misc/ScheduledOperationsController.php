@@ -80,10 +80,10 @@ class ScheduledOperationsController extends Controller
         $user = auth()->user();
         $mode = config('scheduled_operations.report_settings_mode', 'legacy');
         $allowed = $user && $user->isCC() && match ($mode) {
-            'preview' => $user->hasRole2('web-admin'),
-            'live' => $user->hasRole2('web-admin') || $user->hasAnyPermissionType('settings'),
-            default => false,
-        };
+                'preview' => $user->hasRole2('web-admin'),
+                'live' => $user->hasRole2('web-admin') || $user->hasAnyPermissionType('settings'),
+                default => false,
+            };
         abort_unless($allowed, 403);
     }
 

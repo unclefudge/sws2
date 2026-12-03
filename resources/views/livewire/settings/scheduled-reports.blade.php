@@ -212,12 +212,16 @@
 
                 @foreach($recipientRules as $index => $rule)
                     <div class="csr-rule" wire:key="client-recipient-rule-{{ $index }}-{{ $rule['source_type'] }}">
-                        <div class="csr-select-host" wire:key="client-recipient-delivery-{{ $definitionId }}-{{ $index }}-{{ $rule['delivery_type'] }}" wire:ignore>
-                            <select class="form-control bs-select" data-width="100%" x-init="if (!$($el).parent().hasClass('bootstrap-select')) $($el).selectpicker()" x-on:change="$wire.set('recipientRules.{{ $index }}.delivery_type', $el.value)">
-                                <option value="to" @selected($rule['delivery_type'] === 'to')>To</option>
-                                <option value="cc" @selected($rule['delivery_type'] === 'cc')>CC</option>
-                            </select>
-                        </div>
+                        @if ($configuredCcOnly)
+                            <div class="form-control-static">CC</div>
+                        @else
+                            <div class="csr-select-host" wire:key="client-recipient-delivery-{{ $definitionId }}-{{ $index }}-{{ $rule['delivery_type'] }}" wire:ignore>
+                                <select class="form-control bs-select" data-width="100%" x-init="if (!$($el).parent().hasClass('bootstrap-select')) $($el).selectpicker()" x-on:change="$wire.set('recipientRules.{{ $index }}.delivery_type', $el.value)">
+                                    <option value="to" @selected($rule['delivery_type'] === 'to')>To</option>
+                                    <option value="cc" @selected($rule['delivery_type'] === 'cc')>CC</option>
+                                </select>
+                            </div>
+                        @endif
                         <div class="csr-select-host" wire:key="client-recipient-source-{{ $definitionId }}-{{ $index }}-{{ $rule['source_type'] }}" wire:ignore>
                             <select class="form-control bs-select" data-width="100%" x-init="if (!$($el).parent().hasClass('bootstrap-select')) $($el).selectpicker()" x-on:change="$wire.set('recipientRules.{{ $index }}.source_type', $el.value)">
                                 <option value="user" @selected($rule['source_type'] === 'user')>User</option>

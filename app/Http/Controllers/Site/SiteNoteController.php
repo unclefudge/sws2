@@ -241,7 +241,7 @@ class SiteNoteController extends Controller
         //--------------------------
         // Update Zoho Job - Early Occupation
         //--------------------------
-        if ((int) $note->category_id === 94) { // Early Occupation
+        if ((int)$note->category_id === 94) { // Early Occupation
             ZohoUpdateEarlyOccupation::dispatch($note->id);
         }
 

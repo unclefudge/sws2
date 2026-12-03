@@ -94,13 +94,13 @@ class EquipmentStocktakeController extends Controller
         $allEquipment = Equipment::with('category:id,name,parent')->get(['id', 'category_id', 'name', 'length', 'status'])->keyBy('id');
 
         $equipmentGroups = [
-            1 => $allEquipment->filter(fn ($equipment) => (int) $equipment->category_id === 1),
-            2 => $allEquipment->filter(fn ($equipment) => (int) $equipment->category_id === 2),
-            3 => $allEquipment->filter(fn ($equipment) => $equipment->category && (int) $equipment->category->parent === 3),
-            19 => $allEquipment->filter(fn ($equipment) => (int) $equipment->category_id === 19),
+            1 => $allEquipment->filter(fn($equipment) => (int)$equipment->category_id === 1),
+            2 => $allEquipment->filter(fn($equipment) => (int)$equipment->category_id === 2),
+            3 => $allEquipment->filter(fn($equipment) => $equipment->category && (int)$equipment->category->parent === 3),
+            19 => $allEquipment->filter(fn($equipment) => (int)$equipment->category_id === 19),
         ];
 
-        $equipmentIds = collect($equipmentGroups)->map(fn ($group) => $group->pluck('id')->all());
+        $equipmentIds = collect($equipmentGroups)->map(fn($group) => $group->pluck('id')->all());
 
         $items = collect();
         $items_count = [1 => 0, 2 => 0, 3 => 0, 19 => 0];
@@ -121,7 +121,7 @@ class EquipmentStocktakeController extends Controller
 
             $items = $locationItems
                 ->whereIn('equipment_id', $equipmentIds->get($category, []))
-                ->filter(fn ($item) => $item->equipment && $item->equipment->status)
+                ->filter(fn($item) => $item->equipment && $item->equipment->status)
                 ->sortBy('item_name');
 
             if ($category == 3)
@@ -132,12 +132,12 @@ class EquipmentStocktakeController extends Controller
         // from inside the Blade view. Preserve the old behaviour of only excluding items
         // already shown on the currently selected tab.
         $currentItemIds = $items->pluck('equipment_id')->all();
-        $activeEquipment = $allEquipment->filter(fn ($equipment) => $equipment->status);
+        $activeEquipment = $allEquipment->filter(fn($equipment) => $equipment->status);
 
-        $equipment_gen = $activeEquipment->filter(fn ($equipment) => (int) $equipment->category_id === 1 && !in_array($equipment->id, $currentItemIds));
-        $equipment_sca = $activeEquipment->filter(fn ($equipment) => (int) $equipment->category_id === 2 && !in_array($equipment->id, $currentItemIds));
-        $equipment_mat = $activeEquipment->filter(fn ($equipment) => $equipment->category && (int) $equipment->category->parent === 3 && !in_array($equipment->id, $currentItemIds));
-        $equipment_bul = $activeEquipment->filter(fn ($equipment) => (int) $equipment->category_id === 19 && !in_array($equipment->id, $currentItemIds));
+        $equipment_gen = $activeEquipment->filter(fn($equipment) => (int)$equipment->category_id === 1 && !in_array($equipment->id, $currentItemIds));
+        $equipment_sca = $activeEquipment->filter(fn($equipment) => (int)$equipment->category_id === 2 && !in_array($equipment->id, $currentItemIds));
+        $equipment_mat = $activeEquipment->filter(fn($equipment) => $equipment->category && (int)$equipment->category->parent === 3 && !in_array($equipment->id, $currentItemIds));
+        $equipment_bul = $activeEquipment->filter(fn($equipment) => (int)$equipment->category_id === 19 && !in_array($equipment->id, $currentItemIds));
 
         return view('misc/equipment/stocktake-edit', compact(
             'location', 'sites', 'others', 'items', 'category', 'items_count',
@@ -213,10 +213,10 @@ class EquipmentStocktakeController extends Controller
         // Load the active equipment relationship in the same query set instead of
         // lazy-loading Equipment once for every location item.
         $items = EquipmentLocationItem::with([
-                'equipment' => function ($query) {
-                    $query->select('id', 'name', 'status', 'purchased', 'disposed');
-                }
-            ])
+            'equipment' => function ($query) {
+                $query->select('id', 'name', 'status', 'purchased', 'disposed');
+            }
+        ])
             ->where('location_id', $location->id)
             ->whereHas('equipment', function ($query) {
                 $query->where('status', 1);
@@ -257,10 +257,10 @@ class EquipmentStocktakeController extends Controller
             $equipment = $item->equipment;
             $equipmentById->put($equipment->id, $equipment);
 
-            $total = (int) ($equipmentTotals->get($equipment->id) ?? 0);
-            $lost = (int) ($lostTotals->get($equipment->id) ?? 0);
+            $total = (int)($equipmentTotals->get($equipment->id) ?? 0);
+            $lost = (int)($lostTotals->get($equipment->id) ?? 0);
 
-            $totalExcess[$equipment->id] = $total - (int) $equipment->purchased + (int) $equipment->disposed + $lost;
+            $totalExcess[$equipment->id] = $total - (int)$equipment->purchased + (int)$equipment->disposed + $lost;
         }
 
         $exclude = request('exclude', []);
@@ -330,7 +330,7 @@ class EquipmentStocktakeController extends Controller
         for ($i = 1; $i <= 10; $i++) {
             if (request("$i-extra_qty") && request("$i-extra_id")) {
                 $manualExtra[$i] = [
-                    'equipment_id' => (int) request("$i-extra_id"),
+                    'equipment_id' => (int)request("$i-extra_id"),
                     'qty' => request("$i-extra_qty"),
                 ];
             }
@@ -393,7 +393,7 @@ class EquipmentStocktakeController extends Controller
                 ->groupBy('equipment_id');
 
             foreach ($extra_items as $equip_id => $amount) {
-                $equip_id = (int) $equip_id;
+                $equip_id = (int)$equip_id;
                 $extra_amount = $amount;
                 $lost_items = $lostItemsByEquipment->get($equip_id, collect());
 
@@ -445,23 +445,23 @@ class EquipmentStocktakeController extends Controller
                 ->pluck('total', 'equipment_id');
 
             // Load any equipment not already present in the original/manual collections.
-            $missingEquipmentIds = collect($extraEquipmentIds)->reject(fn ($equipmentId) => $equipmentById->has($equipmentId));
+            $missingEquipmentIds = collect($extraEquipmentIds)->reject(fn($equipmentId) => $equipmentById->has($equipmentId));
             if ($missingEquipmentIds->isNotEmpty()) {
                 Equipment::whereIn('id', $missingEquipmentIds)
                     ->get(['id', 'name', 'purchased', 'disposed'])
-                    ->each(fn ($equipment) => $equipmentById->put($equipment->id, $equipment));
+                    ->each(fn($equipment) => $equipmentById->put($equipment->id, $equipment));
             }
 
             foreach ($extra_items as $equip_id => $extra_amount) {
                 if (!$extra_amount)
                     continue;
 
-                $equip = $equipmentById->get((int) $equip_id);
+                $equip = $equipmentById->get((int)$equip_id);
                 if (!$equip)
                     continue;
 
-                $currentTotal = (int) ($currentTotals->get((int) $equip_id) ?? 0);
-                if (($currentTotal - ((int) $equip->purchased - (int) $equip->disposed)) > 0)
+                $currentTotal = (int)($currentTotals->get((int)$equip_id) ?? 0);
+                if (($currentTotal - ((int)$equip->purchased - (int)$equip->disposed)) > 0)
                     Toastr::warning("Item: $equip->name increased above actual number of purchased items.");
             }
         }

@@ -22,37 +22,37 @@
                         <form method="POST" action="{{ action([App\Http\Controllers\Misc\EquipmentStocktakeController::class, 'update'], ($location) ? $location->id : '0') }}" class="horizontal-form">
                             @csrf
                             @method('PATCH')
-                        <x-form.hidden name="site_id" :value="($location) ? $location->site_id : null"/>
-                        @include('form-error')
+                            <x-form.hidden name="site_id" :value="($location) ? $location->site_id : null"/>
+                            @include('form-error')
 
-                        <div class="form-body">
-                            <div class="row">
-                                @if ($location)
-                                    <div class="col-md-6"><h3>{!! $location->name !!}</h3></div>
-                                @endif
-                                <div class="col-md-6">
-                                    <div class="form-group {{ $errors->has('location_id') ? 'has-error' : '' }}">
-                                        <label for="location_id" class="control-label">Change Location</label>
-                                        <select id="location_id" name="location_id" class="form-control select2" style="width:100%">
-                                            <option></option>
-                                            <optgroup label="Sites"></optgroup>
-                                            @foreach ($sites as $id => $name)
-                                                <option value="{{ $id }}" {{ ($location && $location->id == $id) ? 'selected' : '' }}>{{ $name }}</option>
-                                            @endforeach
-                                            <optgroup label="Other Locations"></optgroup>
-                                            @foreach ($others as $id => $name)
-                                                <option value="{{ $id }}" {{ ($location && $location->id == $id) ? 'selected' : '' }}>{{ $name }}</option>
-                                            @endforeach
-                                        </select>
-                                        <x-form.error name="location_id"/>
+                            <div class="form-body">
+                                <div class="row">
+                                    @if ($location)
+                                        <div class="col-md-6"><h3>{!! $location->name !!}</h3></div>
+                                    @endif
+                                    <div class="col-md-6">
+                                        <div class="form-group {{ $errors->has('location_id') ? 'has-error' : '' }}">
+                                            <label for="location_id" class="control-label">Change Location</label>
+                                            <select id="location_id" name="location_id" class="form-control select2" style="width:100%">
+                                                <option></option>
+                                                <optgroup label="Sites"></optgroup>
+                                                @foreach ($sites as $id => $name)
+                                                    <option value="{{ $id }}" {{ ($location && $location->id == $id) ? 'selected' : '' }}>{{ $name }}</option>
+                                                @endforeach
+                                                <optgroup label="Other Locations"></optgroup>
+                                                @foreach ($others as $id => $name)
+                                                    <option value="{{ $id }}" {{ ($location && $location->id == $id) ? 'selected' : '' }}>{{ $name }}</option>
+                                                @endforeach
+                                            </select>
+                                            <x-form.error name="location_id"/>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <div class="form-actions right">
-                            <a href="/equipment/inventory" class="btn default"> Back</a>
-                        </div>
+                            <div class="form-actions right">
+                                <a href="/equipment/inventory" class="btn default"> Back</a>
+                            </div>
                     </div>
                     </form>
 
@@ -98,89 +98,90 @@
     <script src="/assets/global/plugins/select2/js/select2.full.min.js" type="text/javascript"></script>
 @stop
 
-@section('page-level-scripts') {{-- Metronic + custom Page Scripts --}}
-<script src="/assets/pages/scripts/components-select2.min.js" type="text/javascript"></script>
-<script>
-    $(document).ready(function () {
-        /* Select2 */
-        $("#location_id").select2({placeholder: "Select location", width: '100%'});
-        $(".sel_add_item").select2({placeholder: "Add additional item", width: '100%'});
-        // Cape Cod Store by default has all items excluded
-        if ($("#site_id").val() == 25) {
-            $(".itemrow-").addClass("font-grey-cascade");
-            $(".itemactual-").hide();
-        } else {
-            $(".excludeitems").hide();
-        }
-
-        // Add extra items
-        $("#btn-add-item").click(function (e) {
-            e.preventDefault();
-            $("#add-items").show();
-            $(".add-item").show();
-            $("#btn-add-item").hide();
-        });
-
-        // Exclude some items
-        $("#btn-exclude").click(function (e) {
-            e.preventDefault();
-            $(".excludeitems").show();
-            $("#exclude-div").hide();
-        });
-
-        // Location
-        $("#location_id").change(function () {
-            $("#equipment_list").hide();
-            $("#btn-add-item").hide();
-            $("#spinner").show();
-            window.location.href = "/equipment/stocktake/" + $("#location_id").val();
-        });
-
-
-        $(".stockitem").click(function (e) {
+@section('page-level-scripts')
+    {{-- Metronic + custom Page Scripts --}}
+    <script src="/assets/pages/scripts/components-select2.min.js" type="text/javascript"></script>
+    <script>
+        $(document).ready(function () {
+            /* Select2 */
+            $("#location_id").select2({placeholder: "Select location", width: '100%'});
+            $(".sel_add_item").select2({placeholder: "Add additional item", width: '100%'});
+            // Cape Cod Store by default has all items excluded
             if ($("#site_id").val() == 25) {
-                // Cape Cod Store by default has all items excluded
-                if ($("#itemcheck-" + $(this).val()).prop('checked')) {
-                    $("#itemrow-" + $(this).val()).removeClass("font-grey-cascade");
-                    $("#itemactual-" + $(this).val()).show();
-                } else {
-                    $("#itemactual-" + $(this).val()).hide();
-                    $("#itemrow-" + $(this).val()).addClass("font-grey-cascade");
-                }
+                $(".itemrow-").addClass("font-grey-cascade");
+                $(".itemactual-").hide();
             } else {
-                // All other location by default has all items included
-                if ($("#itemcheck-" + $(this).val()).prop('checked')) {
-                    $("#itemactual-" + $(this).val()).hide();
-                    $("#itemrow-" + $(this).val()).addClass("font-grey-cascade");
-                } else {
-                    $("#itemrow-" + $(this).val()).removeClass("font-grey-cascade");
-                    $("#itemactual-" + $(this).val()).show();
-                }
+                $(".excludeitems").hide();
             }
-        });
+
+            // Add extra items
+            $("#btn-add-item").click(function (e) {
+                e.preventDefault();
+                $("#add-items").show();
+                $(".add-item").show();
+                $("#btn-add-item").hide();
+            });
+
+            // Exclude some items
+            $("#btn-exclude").click(function (e) {
+                e.preventDefault();
+                $(".excludeitems").show();
+                $("#exclude-div").hide();
+            });
+
+            // Location
+            $("#location_id").change(function () {
+                $("#equipment_list").hide();
+                $("#btn-add-item").hide();
+                $("#spinner").show();
+                window.location.href = "/equipment/stocktake/" + $("#location_id").val();
+            });
 
 
-        var table_history = $('#table_history').DataTable({
-            pageLength: 10,
-            processing: true,
-            serverSide: true,
-            ajax: {
-                'url': '{!! url('equipment/stocktake/dt/stocktake') !!}',
-                'type': 'GET',
-                'data': function (d) {
-                    d.location_id = "{{ ($location) ? $location->id : 0 }}";
+            $(".stockitem").click(function (e) {
+                if ($("#site_id").val() == 25) {
+                    // Cape Cod Store by default has all items excluded
+                    if ($("#itemcheck-" + $(this).val()).prop('checked')) {
+                        $("#itemrow-" + $(this).val()).removeClass("font-grey-cascade");
+                        $("#itemactual-" + $(this).val()).show();
+                    } else {
+                        $("#itemactual-" + $(this).val()).hide();
+                        $("#itemrow-" + $(this).val()).addClass("font-grey-cascade");
+                    }
+                } else {
+                    // All other location by default has all items included
+                    if ($("#itemcheck-" + $(this).val()).prop('checked')) {
+                        $("#itemactual-" + $(this).val()).hide();
+                        $("#itemrow-" + $(this).val()).addClass("font-grey-cascade");
+                    } else {
+                        $("#itemrow-" + $(this).val()).removeClass("font-grey-cascade");
+                        $("#itemactual-" + $(this).val()).show();
+                    }
                 }
-            },
-            columns: [
-                {data: 'id', name: 'id', orderable: false, searchable: false},
-                {data: 'created_at', name: 'created_at'},
-                {data: 'created_by', name: 'created_by'},
-                {data: 'summary', name: 'summary'},
-            ],
-            order: [
-                [1, "desc"]
-            ]
+            });
+
+
+            var table_history = $('#table_history').DataTable({
+                pageLength: 10,
+                processing: true,
+                serverSide: true,
+                ajax: {
+                    'url': '{!! url('equipment/stocktake/dt/stocktake') !!}',
+                    'type': 'GET',
+                    'data': function (d) {
+                        d.location_id = "{{ ($location) ? $location->id : 0 }}";
+                    }
+                },
+                columns: [
+                    {data: 'id', name: 'id', orderable: false, searchable: false},
+                    {data: 'created_at', name: 'created_at'},
+                    {data: 'created_by', name: 'created_by'},
+                    {data: 'summary', name: 'summary'},
+                ],
+                order: [
+                    [1, "desc"]
+                ]
+            });
         });
-    });
-</script>
+    </script>
 @stop

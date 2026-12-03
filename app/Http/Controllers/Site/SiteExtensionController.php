@@ -105,11 +105,11 @@ class SiteExtensionController extends Controller
 
         // Pubic Holidays
         $public_holidays = PublicHoliday::query()
-            ->where(fn ($q) => $q->whereNull('type')->orWhereNotIn('type', ['shutdown', 'other']))
+            ->where(fn($q) => $q->whereNull('type')->orWhereNotIn('type', ['shutdown', 'other']))
             ->whereBetween('date', [
-            Carbon::now()->startOfWeek(Carbon::MONDAY)->toDateString(),
-            Carbon::now()->startOfWeek(Carbon::MONDAY)->addDays(4)->toDateString(),
-        ])->orderBy('date')->get();
+                Carbon::now()->startOfWeek(Carbon::MONDAY)->toDateString(),
+                Carbon::now()->startOfWeek(Carbon::MONDAY)->addDays(4)->toDateString(),
+            ])->orderBy('date')->get();
         //dd($public_holidays);
 
         //ray($notes);

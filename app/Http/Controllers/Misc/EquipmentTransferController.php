@@ -616,7 +616,7 @@ class EquipmentTransferController extends Controller
         $destinationSiteIds = [];
 
         foreach ($transferLocations as $transferLocation) {
-            $parts = explode(':', (string) $transferLocation->notes, 4);
+            $parts = explode(':', (string)$transferLocation->notes, 4);
             if (count($parts) < 3)
                 continue;
 
@@ -660,7 +660,7 @@ class EquipmentTransferController extends Controller
                 if (!$location)
                     return '-';
 
-                $parts = explode(':', (string) $location->notes, 4);
+                $parts = explode(':', (string)$location->notes, 4);
                 if (count($parts) < 3)
                     return '-';
 
@@ -680,7 +680,7 @@ class EquipmentTransferController extends Controller
                 if (!$location)
                     return '-';
 
-                $parts = explode(':', (string) $location->notes, 4);
+                $parts = explode(':', (string)$location->notes, 4);
                 if (count($parts) < 3)
                     return '-';
 

@@ -2,22 +2,20 @@
 
 namespace App\Http\Controllers\Misc;
 
-use Illuminate\Http\Request;
-use DB;
-use Session;
-use App\Models\Site\SiteHazardAction;
-use App\Models\Site\SiteAsbestosAction;
-use App\Http\Requests;
-
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
+use App\Models\Site\SiteAsbestosAction;
+use App\Models\Site\SiteHazardAction;
+use DB;
+use Illuminate\Http\Request;
+use Session;
 
 
 /**
  * Class ReportActionController
  * @package App\Http\Controllers
  */
-class ReportActionController extends Controller {
+class ReportActionController extends Controller
+{
 
     /**
      * Display a listing of the resource.

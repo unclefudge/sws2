@@ -2,17 +2,16 @@
 
 namespace App\Http\Controllers\Misc;
 
-use DB;
-use PDF;
-use Mail;
-use App\Models\Misc\Equipment\EquipmentLog;
-use App\Models\Ccc\Youth;
-use App\Models\Ccc\Program;
 use App\Http\Controllers\Controller;
+use App\Models\Ccc\Program;
+use App\Models\Ccc\Youth;
 use Carbon\Carbon;
-use Webklex\PDFMerger\Facades\PDFMergerFacade as PDFMerger;
+use DB;
+use Mail;
+use PDF;
 
-class CccController extends Controller {
+class CccController extends Controller
+{
 
     /**
      * Create a new controller instance.
@@ -32,7 +31,7 @@ class CccController extends Controller {
         $row = 0;
         if (($handle = fopen(public_path("Oct SHP Program.csv"), "r")) !== false) {
             while (($data = fgetcsv($handle, 5000, ",")) !== false) {
-                $row ++;
+                $row++;
                 if ($row == 1) continue;
                 $num = count($data);
 
@@ -41,13 +40,13 @@ class CccController extends Controller {
                 $date = Carbon::createFromFormat('d/m/Y H:i', $date_with_leading_zeros . '00:00')->toDateTimeString();
 
                 $import = [
-                    'name'    => $data[0],
-                    'date'    => $date,
-                    'cost'    => $data[2],
-                    'max'     => $data[3],
+                    'name' => $data[0],
+                    'date' => $date,
+                    'cost' => $data[2],
+                    'max' => $data[3],
                     'pickups' => $data[4],
-                    'brief'   => $data[5],
-                    'notes'   => $data[6],
+                    'brief' => $data[5],
+                    'notes' => $data[6],
                 ];
                 //dd($import);
                 $program = Program::create($import);
@@ -69,7 +68,7 @@ class CccController extends Controller {
         $program_dates = [];
         if (($handle = fopen(public_path("Oct SHP Signups.csv"), "r")) !== false) {
             while (($data = fgetcsv($handle, 5000, ",")) !== false) {
-                $row ++;
+                $row++;
                 if ($row == 1) continue;
                 if ($row == 2) {
                     $col7 = new Carbon($data[7]);
@@ -82,9 +81,9 @@ class CccController extends Controller {
                     $col14 = new Carbon($data[14]);
 
                     $program_dates = [
-                        '7'  => $col7->format('Y-m-d'),
-                        '8'  => $col8->format('Y-m-d'),
-                        '9'  => $col9->format('Y-m-d'),
+                        '7' => $col7->format('Y-m-d'),
+                        '8' => $col8->format('Y-m-d'),
+                        '9' => $col9->format('Y-m-d'),
                         '10' => $col10->format('Y-m-d'),
                         '11' => $col11->format('Y-m-d'),
                         '12' => $col12->format('Y-m-d'),
@@ -102,20 +101,20 @@ class CccController extends Controller {
                     $dob = Carbon::createFromFormat('d/m/Y H:i', $date_with_leading_zeros . '00:00')->toDateTimeString();
 
                     $import = [
-                        'name'               => trim($data[0]),
-                        'dob'                => $dob,
-                        'address'            => trim($data[2]),
-                        'parent'             => trim($data[3]),
-                        'phone'              => trim($data[4]),
-                        'email'              => trim($data[5]),
-                        'pickup'             => trim($data[6]),
+                        'name' => trim($data[0]),
+                        'dob' => $dob,
+                        'address' => trim($data[2]),
+                        'parent' => trim($data[3]),
+                        'phone' => trim($data[4]),
+                        'email' => trim($data[5]),
+                        'pickup' => trim($data[6]),
                         // 7,8,9,10,11,12,13,14 Program
                         'leave_unsupervised' => trim($data[15]),
-                        'consent_photo'      => trim($data[16]),
-                        'consent_movie'      => trim($data[17]),
-                        'consent_medical'    => trim($data[18]),
-                        'medical'            => trim($data[19]),
-                        'notes'              => trim($data[20]),
+                        'consent_photo' => trim($data[16]),
+                        'consent_movie' => trim($data[17]),
+                        'consent_medical' => trim($data[18]),
+                        'medical' => trim($data[19]),
+                        'notes' => trim($data[20]),
                     ];
                     //dd($import);
                     $youth = Youth::create($import);
@@ -126,9 +125,9 @@ class CccController extends Controller {
                     foreach ($program_dates as $col => $date) {
                         $attend = trim($data[$col]);
                         if ($attend) {
-                            $status = (in_array($attend[0],['x','X'])) ? 0 : $attend[1];
+                            $status = (in_array($attend[0], ['x', 'X'])) ? 0 : $attend[1];
                             $program = Program::whereDate('date', $date)->first();
-                            $count ++;
+                            $count++;
                             if ($program) {
                                 $youth->add2program($program, $status);
                                 $cost = $cost + $program->cost;

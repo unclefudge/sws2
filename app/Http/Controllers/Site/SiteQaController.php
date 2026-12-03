@@ -12,6 +12,7 @@ use App\Models\Misc\Attachment;
 use App\Models\Misc\Report;
 use App\Models\Site\Planner\SitePlanner;
 use App\Models\Site\Planner\Task;
+use App\Services\Site\UpcomingQaChecklists;
 use App\Models\Site\Site;
 use App\Models\Site\SiteQa;
 use App\Models\Site\SiteQaAction;
@@ -949,14 +950,14 @@ class SiteQaController extends Controller
         return $array;
     }
 
-    public function upcoming($super_id = 'all')
+    public function upcoming(UpcomingQaChecklists $checklists, $super_id = 'all')
     {
         // Check authorisation and throw 404 if not
         if (!Auth::user()->hasAnyPermissionType('site.qa'))
             return view('errors/404');
 
         // Get All Active templates
-        $templates = SiteQa::where('company_id', Auth::user()->company_id)->where('master', '1')->where('status', 1)->orderBy('name')->get();
+        $templates = $checklists->templates(Auth::user()->company_id);
 
         // Get list of sites
         if ($super_id == 'all')
@@ -971,26 +972,7 @@ class SiteQaController extends Controller
             $obj->name = $site->name;
             $obj->supervisor = $site->supervisor->name;
 
-            // QA's
-            $qa_array = [];
-            foreach ($templates as $template) {
-                if (!$site->hasTemplateQa($template->id)) {
-                    $next_plan = $site->nextPlannedQa($template->id);
-                    if ($next_plan)
-                        $qa_array[$next_plan->from->format('Ymd')] = [
-                            'date' => $next_plan->from->format('M d'),
-                            'name' => $template->name,
-                            'task' => $next_plan->task->code,
-                            'template' => $template->id,
-                        ];
-                    else {
-                        $tasks = implode(', ', $template->tasks()->pluck('code')->toArray());
-                        $qa_array["99999999$template->name"] = ['date' => '-', 'name' => $template->name, 'task' => $tasks, 'template' => $template->id];
-                    }
-                }
-            }
-            ksort($qa_array);
-            $obj->qas = $qa_array;
+            $obj->qas = $checklists->forSite($site, $templates);
             $sites[] = $obj;
         }
 

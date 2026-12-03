@@ -28,7 +28,7 @@ class HiaContractController extends Controller
 
         $localContracts = SiteContract::query()
             ->with('site:id,company_id,code,name,address,suburb,state,postcode')
-            ->whereHas('site', fn ($query) => $query->where('company_id', self::COMPANY_ID))
+            ->whereHas('site', fn($query) => $query->where('company_id', self::COMPANY_ID))
             ->orderByDesc('updated_at')
             ->get();
 
@@ -62,7 +62,7 @@ class HiaContractController extends Controller
 
         if ($siteContract->hia_contract_id) {
             try {
-                $hiaContract = $hia->getContractById((int) $siteContract->hia_contract_id);
+                $hiaContract = $hia->getContractById((int)$siteContract->hia_contract_id);
             } catch (Throwable $e) {
                 $hiaError = $e->getMessage();
                 Log::error('Unable to load an HIA contract', [
@@ -98,9 +98,9 @@ class HiaContractController extends Controller
             $unavailableContractId = null;
 
             if ($wasExisting) {
-                $existingHiaContract = $hia->getContractById((int) $siteContract->hia_contract_id);
+                $existingHiaContract = $hia->getContractById((int)$siteContract->hia_contract_id);
 
-                if ((int) ($existingHiaContract['Status'] ?? 0) === 4) {
+                if ((int)($existingHiaContract['Status'] ?? 0) === 4) {
                     // Status 4 is no longer available/editable in HIA's online portal.
                     // Create the replacement first; retain the old link if creation fails.
                     $unavailableContractId = $siteContract->hia_contract_id;
@@ -112,7 +112,7 @@ class HiaContractController extends Controller
                 $hiaContract = $hia->createContractFromTemplateAndData(self::DEFAULT_TEMPLATE_ID, $hiaData);
             }
 
-            $contractId = (int) ($hiaContract['ContractId'] ?? 0);
+            $contractId = (int)($hiaContract['ContractId'] ?? 0);
 
             if ($contractId <= 0) {
                 throw new \RuntimeException('HIA returned no ContractId after synchronisation.');
@@ -219,26 +219,26 @@ class HiaContractController extends Controller
 
     protected function mergeContracts($localContracts, array $hiaContracts, bool $hiaUnavailable = false): array
     {
-        $hiaById = collect($hiaContracts)->keyBy(fn ($contract) => (string) ($contract['contract_id'] ?? ''));
-        $localHiaIds = $localContracts->pluck('hia_contract_id')->filter()->map(fn ($id) => (string) $id);
+        $hiaById = collect($hiaContracts)->keyBy(fn($contract) => (string)($contract['contract_id'] ?? ''));
+        $localHiaIds = $localContracts->pluck('hia_contract_id')->filter()->map(fn($id) => (string)$id);
         $possibleHiaIds = collect();
         $rows = [];
 
         foreach ($localContracts as $local) {
-            $hia = $local->hia_contract_id ? $hiaById->get((string) $local->hia_contract_id) : null;
+            $hia = $local->hia_contract_id ? $hiaById->get((string)$local->hia_contract_id) : null;
             $possibleMatch = null;
 
             if (!$local->hia_contract_id && $local->site?->code) {
                 $possibleMatch = collect($hiaContracts)->first(
-                    fn ($contract) => strcasecmp(trim((string) ($contract['job_number'] ?? '')), trim((string) $local->site->code)) === 0
+                    fn($contract) => strcasecmp(trim((string)($contract['job_number'] ?? '')), trim((string)$local->site->code)) === 0
                 );
 
                 if ($possibleMatch && !empty($possibleMatch['contract_id'])) {
-                    $possibleHiaIds->push((string) $possibleMatch['contract_id']);
+                    $possibleHiaIds->push((string)$possibleMatch['contract_id']);
                 }
             }
 
-            $state = $hiaUnavailable ? 'hia_unavailable' : ($hia ? match ((int) ($hia['status'] ?? 0)) {
+            $state = $hiaUnavailable ? 'hia_unavailable' : ($hia ? match ((int)($hia['status'] ?? 0)) {
                 1 => 'current_in_progress',
                 2 => 'current_completed',
                 default => 'matched',
@@ -254,7 +254,7 @@ class HiaContractController extends Controller
         }
 
         foreach ($hiaContracts as $hia) {
-            $hiaId = (string) ($hia['contract_id'] ?? '');
+            $hiaId = (string)($hia['contract_id'] ?? '');
 
             if ($hiaId !== '' && !$localHiaIds->contains($hiaId) && !$possibleHiaIds->contains($hiaId)) {
                 $rows[] = ['local' => null, 'hia' => $hia, 'possible_match' => null, 'state' => 'hia_only'];
@@ -281,7 +281,7 @@ class HiaContractController extends Controller
     {
         $siteContract->loadMissing('site');
 
-        if (!$siteContract->site || (int) $siteContract->site->company_id !== self::COMPANY_ID) {
+        if (!$siteContract->site || (int)$siteContract->site->company_id !== self::COMPANY_ID) {
             abort(404);
         }
     }

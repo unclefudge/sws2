@@ -50,7 +50,7 @@ class EquipmentController extends Controller
             ->get();
 
         // One query replaces a Todo lookup for every displayed location.
-        $inTransitLocationIds = \App\Models\Comms\Todo::where('type', 'equipment')->pluck('type_id')->filter()->map(fn ($id) => (int) $id)->flip();
+        $inTransitLocationIds = \App\Models\Comms\Todo::where('type', 'equipment')->pluck('type_id')->filter()->map(fn($id) => (int)$id)->flip();
 
         foreach ($equipment as $equip) {
             foreach ($equip->locationItems as $item)
@@ -85,12 +85,12 @@ class EquipmentController extends Controller
         foreach ($materialCategories as $category) {
             $categoryEquipment = $equipmentByCategory->get($category->id, collect());
 
-            $materialLocations[$category->id] = $categoryEquipment->flatMap(fn ($equip) => $equip->locationItems)->filter(fn ($item) => $item->location && !$item->location->notes)
+            $materialLocations[$category->id] = $categoryEquipment->flatMap(fn($equip) => $equip->locationItems)->filter(fn($item) => $item->location && !$item->location->notes)
                 ->groupBy('location_id')->sortKeysDesc()
                 ->map(function ($items) {
                     return [
                         'location' => $items->first()->location,
-                        'items' => $items->sortBy(fn ($item) => $item->equipment->name)->values(),
+                        'items' => $items->sortBy(fn($item) => $item->equipment->name)->values(),
                     ];
                 });
         }
@@ -516,9 +516,9 @@ class EquipmentController extends Controller
                 return ($equip->purchased_last) ? $equip->purchased_last->format('d/m/Y') : '-';
             })
             ->addColumn('total', function ($equip) {
-                $total = (int) $equip->total_qty;
-                $lost = (int) $equip->lost_qty;
-                $totalExcess = $total - (int) $equip->purchased + (int) $equip->disposed + $lost;
+                $total = (int)$equip->total_qty;
+                $lost = (int)$equip->lost_qty;
+                $totalExcess = $total - (int)$equip->purchased + (int)$equip->disposed + $lost;
 
                 if ($totalExcess > 0 && in_array($equip->category_id, [1, 2]))
                     return "<span class='label label-warning'>$total</span>";

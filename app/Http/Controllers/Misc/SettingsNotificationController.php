@@ -23,7 +23,7 @@ class SettingsNotificationController extends Controller
     public function update($cid)
     {
         $this->authoriseSettings();
-        abort_unless((int) $cid === (int) Auth::user()->company_id, 403);
+        abort_unless((int)$cid === (int)Auth::user()->company_id, 403);
 
         $categoryIds = collect(request('notification_present', []))->map(fn($id) => (int)$id)->filter()->unique()->values()->all();
         $cats = SettingsNotificationCategory::query()
@@ -45,7 +45,7 @@ class SettingsNotificationController extends Controller
     public function updateStatus($cid, $status)
     {
         $this->authoriseSettings();
-        abort_unless(in_array((int) $status, [0, 1], true), 422);
+        abort_unless(in_array((int)$status, [0, 1], true), 422);
 
         $cat = SettingsNotificationCategory::query()
             ->where(function ($query) {
@@ -113,11 +113,11 @@ class SettingsNotificationController extends Controller
             'notification_group_brief' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $companyId = (int) Auth::user()->company_id;
-        $nextOrder = (int) SettingsNotificationCategory::query()
-            ->where('type', 'notification_group')
-            ->where('company_id', $companyId)
-            ->max('sort_order') + 10;
+        $companyId = (int)Auth::user()->company_id;
+        $nextOrder = (int)SettingsNotificationCategory::query()
+                ->where('type', 'notification_group')
+                ->where('company_id', $companyId)
+                ->max('sort_order') + 10;
 
         SettingsNotificationCategory::create([
             'type' => 'notification_group',
@@ -144,7 +144,7 @@ class SettingsNotificationController extends Controller
         $this->authoriseSettings();
         abort_unless(in_array($direction, ['up', 'down'], true), 404);
 
-        $companyId = (int) Auth::user()->company_id;
+        $companyId = (int)Auth::user()->company_id;
         $category = SettingsNotificationCategory::query()
             ->where('type', 'notification_group')
             ->where('company_id', $companyId)
@@ -184,7 +184,7 @@ class SettingsNotificationController extends Controller
         abort_if(
             ScheduledOperationRecipientRule::query()
                 ->where('source_type', 'notification_group')
-                ->where('source_value', (string) $category->id)
+                ->where('source_value', (string)$category->id)
                 ->exists(),
             422,
             'This notification group is used by an operation. Remove that recipient rule before deleting the group.'
@@ -255,7 +255,7 @@ class SettingsNotificationController extends Controller
         $userIds = User::query()
             ->where('company_id', $company_id)
             ->where('status', 1)
-            ->whereIn('id', collect($users ?: [])->map(fn($id) => (int) $id)->filter()->unique())
+            ->whereIn('id', collect($users ?: [])->map(fn($id) => (int)$id)->filter()->unique())
             ->pluck('id');
 
         foreach ($userIds as $user_id) {

@@ -27,22 +27,22 @@
                         <form method="POST" action="{{ action([App\Http\Controllers\Misc\SuperChecklistController::class, 'updateSettings']) }}" class="horizontal-form" enctype="multipart/form-data">
                             @csrf
 
-                        @include('form-error')
+                            @include('form-error')
 
-                        <div class="form-body">
-                            <h3>Supervisors To Complete Checklist</h3>
-                            <hr class="field-hr">
-                            <div class="row">
-                                <div class="col-md-12">
-                                    <x-form.select name="super_list[]" label="Supervisor(s)" :options="Auth::user()->company->supervisorsSelect()" :value="$super_list" title="Select one or more supervisors" multiple/>
+                            <div class="form-body">
+                                <h3>Supervisors To Complete Checklist</h3>
+                                <hr class="field-hr">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <x-form.select name="super_list[]" label="Supervisor(s)" :options="Auth::user()->company->supervisorsSelect()" :value="$super_list" title="Select one or more supervisors" multiple/>
+                                    </div>
+                                </div>
+
+                                <div class="form-actions right">
+                                    <a href="/supervisor/checklist" class="btn default"> Back</a>
+                                    <button type="submit" class="btn green"> Save</button>
                                 </div>
                             </div>
-
-                            <div class="form-actions right">
-                                <a href="/supervisor/checklist" class="btn default"> Back</a>
-                                <button type="submit" class="btn green"> Save</button>
-                            </div>
-                        </div>
                         </form>
                     </div>
                 </div>

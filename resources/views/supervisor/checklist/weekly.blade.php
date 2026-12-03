@@ -39,99 +39,99 @@
                     </div>--}}
                     <div class="portlet-body form">
                         <form method="POST" action="{{ action([App\Http\Controllers\Misc\SuperChecklistController::class, 'update'], $checklist->id) }}" class="horizontal-form" enctype="multipart/form-data">
-                        @csrf
-                        @method('PATCH')
-                        @include('form-error')
+                            @csrf
+                            @method('PATCH')
+                            @include('form-error')
 
-                        <h3>Weekending: {{ $checklist->date->addDays(4)->format('j F, Y') }}</h3>
-                        <h4>Supervisor: {{ $checklist->supervisor->name }}</h4>
-                        <br>
-                        <div class="form-body">
+                            <h3>Weekending: {{ $checklist->date->addDays(4)->format('j F, Y') }}</h3>
+                            <h4>Supervisor: {{ $checklist->supervisor->name }}</h4>
+                            <br>
+                            <div class="form-body">
 
-                            @foreach ($categories as $category)
-                                <h4 class="font-green-haze"><b>{{$category->name}}</b>{!! ($category->description) ? ": <small>$category->description</small>" : '' !!}</h4>
-                                <hr class="field-hr">
-                                <table class="table table-striped table-bordered table-hover order-column" id="table1">
-                                    <tr>
-                                        <td></td>
-                                        <td>MON</td>
-                                        <td>TUE</td>
-                                        <td>WED</td>
-                                        <td>THU</td>
-                                        <td>FRI</td>
-                                    </tr>
-                                    @foreach ($category->questions as $question)
+                                @foreach ($categories as $category)
+                                    <h4 class="font-green-haze"><b>{{$category->name}}</b>{!! ($category->description) ? ": <small>$category->description</small>" : '' !!}</h4>
+                                    <hr class="field-hr">
+                                    <table class="table table-striped table-bordered table-hover order-column" id="table1">
                                         <tr>
-                                            <td>{{$question->name}}</td>
-
-                                            {{-- Mon --}}
-                                                <?php $response = \App\Models\Misc\Supervisor\SuperChecklistResponse::where('checklist_id', $checklist->id)->where('question_id', $question->id)->where('day', 1)->first(); ?>
-                                            <td class="text-center" style="min-width:50px; width: 50px">{!! $response && $question->isRequiredForSupervisor($checklist->supervisor, 1) ? $response->button : '' !!}</td>
-                                            {{-- Tue --}}
-                                                <?php $response = \App\Models\Misc\Supervisor\SuperChecklistResponse::where('checklist_id', $checklist->id)->where('question_id', $question->id)->where('day', 2)->first(); ?>
-                                            <td class="text-center" style="min-width:50px; width: 50px">{!! $response && $question->isRequiredForSupervisor($checklist->supervisor, 2) ? $response->button : '' !!}</td>
-                                            {{-- Wed --}}
-                                                <?php $response = \App\Models\Misc\Supervisor\SuperChecklistResponse::where('checklist_id', $checklist->id)->where('question_id', $question->id)->where('day', 3)->first(); ?>
-                                            <td class="text-center" style="min-width:50px; width: 50px">{!! $response && $question->isRequiredForSupervisor($checklist->supervisor, 3) ? $response->button : '' !!}</td>
-                                            {{-- Thu --}}
-                                                <?php $response = \App\Models\Misc\Supervisor\SuperChecklistResponse::where('checklist_id', $checklist->id)->where('question_id', $question->id)->where('day', 4)->first(); ?>
-                                            <td class="text-center" style="min-width:50px; width: 50px">{!! $response && $question->isRequiredForSupervisor($checklist->supervisor, 4) ? $response->button : '' !!}</td>
-                                            {{-- Fri --}}
-                                                <?php $response = \App\Models\Misc\Supervisor\SuperChecklistResponse::where('checklist_id', $checklist->id)->where('question_id', $question->id)->where('day', 5)->first(); ?>
-                                            <td class="text-center" style="min-width:50px; width: 50px">{!! $response && $question->isRequiredForSupervisor($checklist->supervisor, 5) ? $response->button : '' !!}</td>
+                                            <td></td>
+                                            <td>MON</td>
+                                            <td>TUE</td>
+                                            <td>WED</td>
+                                            <td>THU</td>
+                                            <td>FRI</td>
                                         </tr>
-                                    @endforeach
-                                </table>
-                            @endforeach
+                                        @foreach ($category->questions as $question)
+                                            <tr>
+                                                <td>{{$question->name}}</td>
 
-                            {{-- Notes --}}
-                            <div class="row">
-                                <div class="col-md-12">
-                                    <livewire:misc.actions table="supervisor_checklist" :table-id="$checklist->id"/>
-                                </div>
-                            </div>
-                            <br><br>
+                                                {{-- Mon --}}
+                                                    <?php $response = \App\Models\Misc\Supervisor\SuperChecklistResponse::where('checklist_id', $checklist->id)->where('question_id', $question->id)->where('day', 1)->first(); ?>
+                                                <td class="text-center" style="min-width:50px; width: 50px">{!! $response && $question->isRequiredForSupervisor($checklist->supervisor, 1) ? $response->button : '' !!}</td>
+                                                {{-- Tue --}}
+                                                    <?php $response = \App\Models\Misc\Supervisor\SuperChecklistResponse::where('checklist_id', $checklist->id)->where('question_id', $question->id)->where('day', 2)->first(); ?>
+                                                <td class="text-center" style="min-width:50px; width: 50px">{!! $response && $question->isRequiredForSupervisor($checklist->supervisor, 2) ? $response->button : '' !!}</td>
+                                                {{-- Wed --}}
+                                                    <?php $response = \App\Models\Misc\Supervisor\SuperChecklistResponse::where('checklist_id', $checklist->id)->where('question_id', $question->id)->where('day', 3)->first(); ?>
+                                                <td class="text-center" style="min-width:50px; width: 50px">{!! $response && $question->isRequiredForSupervisor($checklist->supervisor, 3) ? $response->button : '' !!}</td>
+                                                {{-- Thu --}}
+                                                    <?php $response = \App\Models\Misc\Supervisor\SuperChecklistResponse::where('checklist_id', $checklist->id)->where('question_id', $question->id)->where('day', 4)->first(); ?>
+                                                <td class="text-center" style="min-width:50px; width: 50px">{!! $response && $question->isRequiredForSupervisor($checklist->supervisor, 4) ? $response->button : '' !!}</td>
+                                                {{-- Fri --}}
+                                                    <?php $response = \App\Models\Misc\Supervisor\SuperChecklistResponse::where('checklist_id', $checklist->id)->where('question_id', $question->id)->where('day', 5)->first(); ?>
+                                                <td class="text-center" style="min-width:50px; width: 50px">{!! $response && $question->isRequiredForSupervisor($checklist->supervisor, 5) ? $response->button : '' !!}</td>
+                                            </tr>
+                                        @endforeach
+                                    </table>
+                                @endforeach
 
-                            <hr>
-                            <div class="row">
-                                <div class="col-md-12">
-                                    <h5><b>WEEKLY SUPERVISOR CHECKLIST ELECTRONIC SIGN-OFF</b></h5>
-                                    <p>The above checklist items have been verified by the site construction supervisor.</p>
+                                {{-- Notes --}}
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <livewire:misc.actions table="supervisor_checklist" :table-id="$checklist->id"/>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-sm-3 text-right">Site Supervisor:</div>
-                                <div class="col-sm-9">
-                                    @if ($checklist->supervisor_sign_by)
-                                        {!! \App\User::find($checklist->supervisor_sign_by)->full_name !!}, &nbsp;{{ $checklist->supervisor_sign_at->format('d/m/Y') }}
-                                    @elseif (Auth::user()->isSupervisor() || Auth::user()->hasAnyRole2('web-admin|mgt-general-manager'))
-                                        <button class="btn blue btn-xs btn-outline sbold uppercase margin-bottom signoff">Sign Off</button>
+                                <br><br>
+
+                                <hr>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <h5><b>WEEKLY SUPERVISOR CHECKLIST ELECTRONIC SIGN-OFF</b></h5>
+                                        <p>The above checklist items have been verified by the site construction supervisor.</p>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-3 text-right">Site Supervisor:</div>
+                                    <div class="col-sm-9">
+                                        @if ($checklist->supervisor_sign_by)
+                                            {!! \App\User::find($checklist->supervisor_sign_by)->full_name !!}, &nbsp;{{ $checklist->supervisor_sign_at->format('d/m/Y') }}
+                                        @elseif (Auth::user()->isSupervisor() || Auth::user()->hasAnyRole2('web-admin|mgt-general-manager'))
+                                            <button class="btn blue btn-xs btn-outline sbold uppercase margin-bottom signoff">Sign Off</button>
+                                        @else
+                                            <span class="font-red">Pending</span>
+                                        @endif
+                                    </div>
+                                    <div class="col-sm-3 text-right">Site Manager:</div>
+                                    <div class="col-sm-9">
+                                        @if ($checklist->manager_sign_by)
+                                            {!! \App\User::find($checklist->manager_sign_by)->full_name !!}, &nbsp;{{ $checklist->manager_sign_at->format('d/m/Y') }}
+                                        @elseif (!$checklist->supervisor_sign_by)
+                                            <span class="font-red">Waiting for Site Supervisor Sign Off</span>
+                                        @elseif (Auth::user()->hasAnyRole2('con-construction-manager|web-admin|mgt-general-manager'))
+                                            <button class="btn blue btn-xs btn-outline sbold uppercase margin-bottom signoff">Sign Off</button>
+                                        @endif
+                                    </div>
+                                </div>
+                                <br><br>
+
+                                <div class="form-actions right">
+                                    @if ($checklist->date == $mon)
+                                        <a href="/supervisor/checklist" class="btn default"> Back</a>
                                     @else
-                                        <span class="font-red">Pending</span>
+                                        <a href="/supervisor/checklist/past/{{ $checklist->date->format('Y-m-d') }}" class="btn default"> Back</a>
                                     @endif
-                                </div>
-                                <div class="col-sm-3 text-right">Site Manager:</div>
-                                <div class="col-sm-9">
-                                    @if ($checklist->manager_sign_by)
-                                        {!! \App\User::find($checklist->manager_sign_by)->full_name !!}, &nbsp;{{ $checklist->manager_sign_at->format('d/m/Y') }}
-                                    @elseif (!$checklist->supervisor_sign_by)
-                                        <span class="font-red">Waiting for Site Supervisor Sign Off</span>
-                                    @elseif (Auth::user()->hasAnyRole2('con-construction-manager|web-admin|mgt-general-manager'))
-                                        <button class="btn blue btn-xs btn-outline sbold uppercase margin-bottom signoff">Sign Off</button>
-                                    @endif
+                                    <button type="submit" class="btn green"> Save</button>
                                 </div>
                             </div>
-                            <br><br>
-
-                            <div class="form-actions right">
-                                @if ($checklist->date == $mon)
-                                    <a href="/supervisor/checklist" class="btn default"> Back</a>
-                                @else
-                                    <a href="/supervisor/checklist/past/{{ $checklist->date->format('Y-m-d') }}" class="btn default"> Back</a>
-                                @endif
-                                <button type="submit" class="btn green"> Save</button>
-                            </div>
-                        </div>
                         </form>
                     </div>
                 </div>

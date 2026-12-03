@@ -22,26 +22,26 @@
                     </div>
                     <div class="portlet-body form">
                         <form method="POST" action="{{ action([\App\Http\Controllers\Misc\Form\FormTemplateController::class, 'update'], $template->id) }}" class="horizontal-form" enctype="multipart/form-data">
-                        @csrf
-                        @method('PATCH')
-                        @include('form-error')
+                            @csrf
+                            @method('PATCH')
+                            @include('form-error')
 
-                        <div class="form-body">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <x-form.input name="name" label="Name" :value="$template->name"/>
+                            <div class="form-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <x-form.input name="name" label="Name" :value="$template->name"/>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <x-form.textarea name="description" label="Description" rows="3" :value="$template->description"/>
+                                    </div>
+                                </div>
+                                <div class="form-actions right">
+                                    <a href="/form/template" class="btn default"> Back</a>
+                                    <button type="submit" name="save" value="save" class="btn green">Save</button>
                                 </div>
                             </div>
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <x-form.textarea name="description" label="Description" rows="3" :value="$template->description"/>
-                                </div>
-                            </div>
-                            <div class="form-actions right">
-                                <a href="/form/template" class="btn default"> Back</a>
-                                <button type="submit" name="save" value="save" class="btn green">Save</button>
-                            </div>
-                        </div>
                         </form>
                     </div>
                 </div>
