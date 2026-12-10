@@ -127,8 +127,15 @@ class HiaContractXmlService
             $this->setValue($xml, '//owners/hia:owner/resident', $this->nullableBoolString($owner['resident'] ?? null));
         }*/
 
-        if (isset($data['owner'])) {
-            $this->applyOwners($xml, $data['owner'], $data['owner2'] ?? null);
+        if (!empty($data['owners']) && is_array($data['owners'])) {
+            $this->applyOwners($xml, $data['owners']);
+        } elseif (isset($data['owner'])) {
+            // Backwards compatibility for callers still passing one/two legacy keys.
+            $owners = [$data['owner']];
+            if (!empty($data['owner2']) && is_array($data['owner2'])) {
+                $owners[] = $data['owner2'];
+            }
+            $this->applyOwners($xml, $owners);
         }
 
         if (isset($data['builder'])) {
@@ -513,7 +520,7 @@ class HiaContractXmlService
         $this->setValue($xml, '//hia:insurer/premium', $this->money($insurer['premium'] ?? null));
     }
 
-    protected function applyOwners(SimpleXMLElement $xml, array $owner1, ?array $owner2 = null): void
+    protected function applyOwners(SimpleXMLElement $xml, array $ownersData): void
     {
         $ownersNodes = $xml->xpath('//owners');
 
@@ -521,33 +528,36 @@ class HiaContractXmlService
             return;
         }
 
-        $owners = $ownersNodes[0];
+        $ownersParent = $ownersNodes[0];
+        $ownerNodes = $xml->xpath('//owners/hia:owner') ?: [];
 
-        // Find existing owner nodes
-        $existingOwnerNodes = $xml->xpath('//owners/hia:owner');
-
-        if (!$existingOwnerNodes || !isset($existingOwnerNodes[0])) {
+        if (!$ownerNodes) {
             return;
         }
 
-        // First owner node already exists in template
-        $this->applyOwnerNode($existingOwnerNodes[0], $owner1);
+        // Add owner nodes when the contract has more owners than the HIA template.
+        foreach (array_values($ownersData) as $index => $ownerData) {
+            if (!isset($ownerNodes[$index])) {
+                $ownerNodes[] = $this->cloneOwnerNode($ownersParent, $ownerNodes[0]);
+            }
 
-        // If no second owner provided, stop here
-        if (empty($owner2['fullname']) && empty($owner2['firstname']) && empty($owner2['lastname'])) {
-            return;
+            $this->applyOwnerNode($ownerNodes[$index], $ownerData);
         }
 
-        // Get updated owner nodes again after first write
-        $existingOwnerNodes = $xml->xpath('//owners/hia:owner');
+        // Remove unused template rows so a one-owner contract doesn't show blank
+        // Owner 2/3/4 sections in the generated HIA contract.
+        foreach ($ownerNodes as $index => $ownerNode) {
+            if ($index < count($ownersData)) {
+                continue;
+            }
 
-        if (isset($existingOwnerNodes[1])) {
-            $secondOwnerNode = $existingOwnerNodes[1];
-        } else {
-            $secondOwnerNode = $this->cloneOwnerNode($owners, $existingOwnerNodes[0]);
+            $ownerDom = dom_import_simplexml($ownerNode);
+            if (!$ownerDom || !$ownerDom->parentNode) {
+                throw new RuntimeException('Unable to remove unused HIA owner node.');
+            }
+
+            $ownerDom->parentNode->removeChild($ownerDom);
         }
-
-        $this->applyOwnerNode($secondOwnerNode, $owner2);
     }
 
     protected function cloneOwnerNode(SimpleXMLElement $ownersParent, SimpleXMLElement $sourceOwner): SimpleXMLElement

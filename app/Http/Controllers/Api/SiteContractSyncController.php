@@ -53,8 +53,10 @@ class SiteContractSyncController extends Controller
         if (!$contract) return $this->error('Unable to create or locate SiteContract', 500);
 
         $fields = [
-            'owner1_title', 'owner1_name', 'owner1_firstname', 'owner1_lastname', 'owner1_mobile', 'owner1_email', 'owner1_abn',
-            'owner2_title', 'owner2_name', 'owner2_firstname', 'owner2_lastname', 'owner2_mobile', 'owner2_email', 'owner2_abn',
+            'owner1_type', 'owner1_organisation', 'owner1_title', 'owner1_name', 'owner1_firstname', 'owner1_lastname', 'owner1_mobile', 'owner1_email', 'owner1_abn', 'owner1_acn',
+            'owner2_type', 'owner2_organisation', 'owner2_title', 'owner2_name', 'owner2_firstname', 'owner2_lastname', 'owner2_mobile', 'owner2_email', 'owner2_abn', 'owner2_acn',
+            'owner3_type', 'owner3_organisation', 'owner3_title', 'owner3_name', 'owner3_firstname', 'owner3_lastname', 'owner3_mobile', 'owner3_email', 'owner3_abn', 'owner3_acn',
+            'owner4_type', 'owner4_organisation', 'owner4_title', 'owner4_name', 'owner4_firstname', 'owner4_lastname', 'owner4_mobile', 'owner4_email', 'owner4_abn', 'owner4_acn',
             'owner_address', 'owner_suburb', 'owner_state', 'owner_postcode',
             'contract_price', 'contract_net', 'contract_gst', 'deposit', 'building_period', 'initial_period',
             'land_lot', 'land_dp', 'land_title', 'land_address', 'land_suburb', 'land_state', 'land_postcode',
@@ -96,9 +98,9 @@ class SiteContractSyncController extends Controller
             if ($saveEnabled) {
                 if ($contract->hia_contract_id) {
                     // Update existing HIA contract
-                    $existingHiaContract = $hia->getContractById((int) $contract->hia_contract_id);
+                    $existingHiaContract = $hia->getContractById((int)$contract->hia_contract_id);
 
-                    if ((int) ($existingHiaContract['Status'] ?? 0) === 4) {
+                    if ((int)($existingHiaContract['Status'] ?? 0) === 4) {
                         // A contract-specific Zoho sync means Cape Cod now wants a
                         // genuine contract. HIA status 4 means the existing contract
                         // is no longer available/editable in their online portal, so
@@ -113,7 +115,7 @@ class SiteContractSyncController extends Controller
                     $hiaContract = $hia->createContractFromTemplateAndData(9022, $hiaData);
                 }
 
-                $contractId = (int) ($hiaContract['ContractId'] ?? 0);
+                $contractId = (int)($hiaContract['ContractId'] ?? 0);
 
                 if ($contractId <= 0) {
                     throw new \RuntimeException('HIA returned no ContractId after synchronisation.');

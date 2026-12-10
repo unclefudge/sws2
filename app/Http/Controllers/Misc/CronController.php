@@ -1786,7 +1786,7 @@ if (!Auth::check()) file_put_contents($logFile, $log, FILE_APPEND);
             //Mail::to('support@openhands.com.au')->send(new \App\Mail\Misc\VerifyNightly("was Successful"));
         } else {
             //echo "failed";
-            Mail::to('fudge@jordan.net.au')->send(new \App\Mail\Misc\VerifyNightly("Failed"));
+            Mail::to('support@safeworksite.com.au')->send(new \App\Mail\Misc\VerifyNightly("Failed"));
         }
     }
 

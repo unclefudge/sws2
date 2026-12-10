@@ -1370,7 +1370,7 @@
         function rdvFillStepOneDummy() {
             const postcode = allowedPostcodes.length ? String(allowedPostcodes[0]) : '2150';
 
-            rdvSetValue('email', 'fudge@jordan.net.au');
+            rdvSetValue('email', 'support@safeworksite.com.au');
             rdvSetValue('suburb', 'PARRAMATTA NSW ' + postcode);
             rdvSetValue('suburb_place_id', 'test-place-id');
             rdvSetValue('suburb_state', 'NSW');

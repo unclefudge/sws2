@@ -12,6 +12,15 @@ class HiaContractMapper
         $clientName = $this->fullName($site->client1_firstname, $site->client1_lastname);
         $client2Name = $this->fullName($site->client2_firstname, $site->client2_lastname);
         $siteContract = $site->contract;
+        $owners = [];
+
+        for ($ownerNumber = 1; $ownerNumber <= 4; $ownerNumber++) {
+            $owner = $this->mapOwner($siteContract, $ownerNumber);
+
+            if ($this->ownerHasData($owner)) {
+                $owners[] = $owner;
+            }
+        }
 
         return [
             /*
@@ -57,139 +66,12 @@ class HiaContractMapper
             |--------------------------------------------------------------------------
             | 3. Owner(s)
             |--------------------------------------------------------------------------
+            | Preserve the legacy owner keys while also supplying the complete list for
+            | the XML mapper, which can now write up to four owners.
             */
-            'owner' => [
-                // name
-                'type' => 'individual',
-                'organisation' => null,
-                'title' => $siteContract->owner1_title ?? null,
-                'firstname' => $siteContract->owner1_firstname ?? null,
-                'givennames' => $siteContract->owner1_firstname ?? null,
-                'lastname' => $siteContract->owner1_lastname ?? null,
-                'fullname' => $siteContract->owner1_name ?? null,
-
-                // address
-                'dpid' => null,
-                'building' => null,
-                'floor' => null,
-                'unit' => null,
-                'number' => null,
-                'address_line1' => $siteContract->owner_address ?? null,
-                'address_line2' => null,
-                'suburb' => $siteContract->owner_suburb ?? null,
-                'state' => $siteContract->owner_state ?? null,
-                'pobox' => null,
-                'postcode' => $siteContract->owner_postcode ?? null,
-                'country' => 'Australia',
-                'block' => null,
-                'lot' => null,
-                'section' => null,
-                'volume' => null,
-                'folio' => null,
-                'certificate_of_title' => null,
-
-                // contact
-                'workphone' => null,
-                'homephone' => null,
-                'fax' => null,
-                'mobile' => $siteContract->owner1_mobile ?? null,
-                'email' => $siteContract->owner1_email ?? null,
-
-                // mailing address
-                'mail_dpid' => null,
-                'mail_building' => null,
-                'mail_floor' => null,
-                'mail_unit' => null,
-                'mail_number' => null,
-                'mail_line1' => null,
-                'mail_line2' => null,
-                'mail_suburb' => null,
-                'mail_state' => null,
-                'mail_pobox' => null,
-                'mail_postcode' => null,
-                'mail_country' => 'Australia',
-                'mail_block' => null,
-                'mail_lot' => null,
-                'mail_section' => null,
-                'mail_volume' => null,
-                'mail_folio' => null,
-                'mail_certificate_of_title' => null,
-
-                // misc
-                'resident_contact' => null,
-                'occupation' => null,
-                'abn' => null,
-                'acn' => null,
-                'resident' => true,
-            ],
-
-            /*
-            |--------------------------------------------------------------------------
-            | Optional second owner / secondary client
-            |--------------------------------------------------------------------------
-            | Only useful if you later expand your XML service to support multiple
-            | <hia:owner> nodes.
-            */
-            'owner2' => [
-                'type' => 'individual',
-                'organisation' => null,
-                'title' => $siteContract->owner2_title ?? null,
-                'firstname' => $siteContract->owner2_firstname ?? null,
-                'givennames' => $siteContract->owner2_firstname ?? null,
-                'lastname' => $siteContract->owner2_lastname ?? null,
-                'fullname' => $siteContract->owner2_name ?? null,
-
-                // address
-                'dpid' => null,
-                'building' => null,
-                'floor' => null,
-                'unit' => null,
-                'number' => null,
-                'address_line1' => $siteContract->owner_address ?? null,
-                'address_line2' => null,
-                'suburb' => $siteContract->owner_suburb ?? null,
-                'state' => $siteContract->owner_state ?? null,
-                'pobox' => null,
-                'postcode' => $siteContract->owner_postcode ?? null,
-                'country' => 'Australia',
-                'block' => null,
-                'lot' => null,
-                'section' => null,
-                'volume' => null,
-                'folio' => null,
-                'certificate_of_title' => null,
-
-                // contact
-                'workphone' => null,
-                'homephone' => null,
-                'fax' => null,
-                'mobile' => $siteContract->owner2_mobile ?? null,
-                'email' => $siteContract->owner2_email ?? null,
-
-                'mail_dpid' => null,
-                'mail_building' => null,
-                'mail_floor' => null,
-                'mail_unit' => null,
-                'mail_number' => null,
-                'mail_line1' => null,
-                'mail_line2' => null,
-                'mail_suburb' => null,
-                'mail_state' => null,
-                'mail_pobox' => null,
-                'mail_postcode' => null,
-                'mail_country' => 'Australia',
-                'mail_block' => null,
-                'mail_lot' => null,
-                'mail_section' => null,
-                'mail_volume' => null,
-                'mail_folio' => null,
-                'mail_certificate_of_title' => null,
-
-                'occupation' => null,
-                'abn' => null,
-                'acn' => null,
-                'resident' => true,
-            ],
+            'owners' => $owners,
+            'owner' => $owners[0] ?? [],
+            'owner2' => $owners[1] ?? null,
 
             /*
             |--------------------------------------------------------------------------
@@ -628,6 +510,94 @@ class HiaContractMapper
         ];
     }
 
+
+    protected function mapOwner($siteContract, int $ownerNumber): array
+    {
+        $prefix = 'owner' . $ownerNumber . '_';
+        $type = strtolower(trim((string) ($siteContract->{$prefix . 'type'} ?? '')));
+        $organisation = $siteContract->{$prefix . 'organisation'} ?? null;
+        $firstName = $siteContract->{$prefix . 'firstname'} ?? null;
+        $lastName = $siteContract->{$prefix . 'lastname'} ?? null;
+        $isEntity = in_array($type, [
+            'entity', 'company', 'partnership', 'company/partnership',
+            'company_partnership', 'company / partnership', 'company or partnership',
+            'business', 'trust', 'organisation', 'organization',
+        ], true) || (blank($type) && filled($organisation) && blank($firstName) && blank($lastName));
+
+        $fullName = $isEntity
+            ? ($organisation ?: ($siteContract->{$prefix . 'name'} ?? null))
+            : ($siteContract->{$prefix . 'name'} ?: $this->fullName($firstName, $lastName));
+
+        return [
+            'type' => $isEntity ? 'entity' : 'individual',
+            'organisation' => $organisation,
+            'title' => $siteContract->{$prefix . 'title'} ?? null,
+            'firstname' => $firstName,
+            'givennames' => $firstName,
+            'lastname' => $lastName,
+            'fullname' => $fullName,
+
+            'dpid' => null,
+            'building' => null,
+            'floor' => null,
+            'unit' => null,
+            'number' => null,
+            'address_line1' => $siteContract->owner_address ?? null,
+            'address_line2' => null,
+            'suburb' => $siteContract->owner_suburb ?? null,
+            'state' => $siteContract->owner_state ?? null,
+            'pobox' => null,
+            'postcode' => $siteContract->owner_postcode ?? null,
+            'country' => 'Australia',
+            'block' => null,
+            'lot' => null,
+            'section' => null,
+            'volume' => null,
+            'folio' => null,
+            'certificate_of_title' => null,
+
+            'workphone' => null,
+            'homephone' => null,
+            'fax' => null,
+            'mobile' => $siteContract->{$prefix . 'mobile'} ?? null,
+            'email' => $siteContract->{$prefix . 'email'} ?? null,
+
+            'mail_dpid' => null,
+            'mail_building' => null,
+            'mail_floor' => null,
+            'mail_unit' => null,
+            'mail_number' => null,
+            'mail_line1' => null,
+            'mail_line2' => null,
+            'mail_suburb' => null,
+            'mail_state' => null,
+            'mail_pobox' => null,
+            'mail_postcode' => null,
+            'mail_country' => 'Australia',
+            'mail_block' => null,
+            'mail_lot' => null,
+            'mail_section' => null,
+            'mail_volume' => null,
+            'mail_folio' => null,
+            'mail_certificate_of_title' => null,
+
+            'occupation' => null,
+            'abn' => $siteContract->{$prefix . 'abn'} ?? null,
+            'acn' => $siteContract->{$prefix . 'acn'} ?? null,
+            'resident' => true,
+        ];
+    }
+
+    protected function ownerHasData(array $owner): bool
+    {
+        foreach (['organisation', 'fullname', 'firstname', 'lastname', 'abn', 'acn', 'mobile', 'email'] as $field) {
+            if (filled($owner[$field] ?? null)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     protected function buildStagesFromContract($siteContract): array
     {

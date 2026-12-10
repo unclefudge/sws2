@@ -55,6 +55,8 @@ class HiaContractService
             $contract['Client'] = $data['client'];
         } elseif (!empty($data['owner']['fullname'])) {
             $contract['Client'] = $data['owner']['fullname'];
+        } elseif (!empty($data['owners'][0]['fullname'])) {
+            $contract['Client'] = $data['owners'][0]['fullname'];
         }
 
         if (isset($data['contract_date'])) {

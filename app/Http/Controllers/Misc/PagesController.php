@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Misc;
 
 use App\Http\Controllers\Controller;
-use App\Jobs\ZohoUpdateEarlyOccupation;
 use App\Models\Comms\Todo;
 use App\Models\Company\Company;
 use App\Models\Company\CompanyDoc;
@@ -17,6 +16,7 @@ use App\Models\Site\Planner\Trade;
 use App\Models\Site\Site;
 use App\Models\Site\SiteAccident;
 use App\Models\Site\SiteAsbestosRegister;
+use App\Models\Site\SiteContract;
 use App\Models\Site\SiteDoc;
 use App\Models\Site\SiteHazard;
 use App\Models\Site\SiteQa;
@@ -24,10 +24,14 @@ use App\Models\Site\SiteQaAction;
 use App\Models\Site\SiteQaItem;
 use App\Models\Support\SupportTicket;
 use App\Services\FileBank;
+use App\Services\Hia\HiaContractMapper;
+use App\Services\Hia\HiaContractService;
 use App\User;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Mail;
 use Session;
 
@@ -424,9 +428,86 @@ class PagesController extends Controller
 
     public function quick()
     {
-        echo "Updating Zoho Occupation<br>";
-        $noteId = '2201';
-        $res = ZohoUpdateEarlyOccupation::dispatchSync($noteId);
+        echo "Zoho HIA Contract<br>";
+        // Get or Create Contract
+        $mapper = app(HiaContractMapper::class);
+        $hia = app(HiaContractService::class);
+        $site = Site::find(758);
+
+        $contract = SiteContract::where('site_id', $site->id)->first();
+        $hadExistingHiaContract = filled($contract?->hia_contract_id);
+        $action = 'Update';
+
+        if (!$contract) {
+            $action = 'Create';
+            $contract = SiteContract::create(['site_id' => $site->id, 'status' => 1]);
+        }
+
+        $site->setRelation('contract', $contract);
+
+        $hiaResult = null;
+        $unavailableContractId = null;
+        $syncWarnings = [];
+
+        $hiaData = $mapper->fromSite($site);
+
+        if ($contract->hia_contract_id) {
+            // Update existing HIA contract
+            $existingHiaContract = $hia->getContractById((int)$contract->hia_contract_id);
+
+            if ((int)($existingHiaContract['Status'] ?? 0) === 4) {
+                $unavailableContractId = $contract->hia_contract_id;
+                $hiaContract = $hia->createContractFromTemplateAndData(9022, $hiaData);
+            } else {
+                $hiaContract = $hia->updateFetchedContract($existingHiaContract, $hiaData);
+            }
+        } else {
+            // Create new HIA contract
+            $hiaContract = $hia->createContractFromTemplateAndData(9022, $hiaData);
+        }
+
+        $contractId = (int)($hiaContract['ContractId'] ?? 0);
+
+        if ($contractId <= 0) {
+            throw new \RuntimeException('HIA returned no ContractId after synchronisation.');
+        }
+
+        $updateData = [
+            'hia_contract_id' => $contractId,
+            'hia_template_id' => $hiaContract['TemplateId'] ?? null,
+            'hia_xml' => $hiaContract['Source'] ?? null,
+        ];
+
+        if ($unavailableContractId) {
+            $auditNote = 'HIA contract ' . $unavailableContractId . ' (status 4 - not available in HIA portal) replaced by HIA contract ' . $contractId . ' following Zoho sync on ' . now()->format('d/m/Y H:i') . '.';
+            $updateData['notes'] = trim(implode("\n", array_filter([$contract->notes, $auditNote])));
+        }
+
+        // Save the confirmed HIA ID before fetching its PDF. If the PDF call
+        // fails, a retry updates this contract instead of creating a duplicate.
+        $contract->update($updateData);
+
+        $pdfPath = null;
+        $pdfError = null;
+
+        try {
+            $pdfPath = "site/{$site->id}/contracts/hia-contract-{$contractId}.pdf";
+            Storage::disk('local')->put($pdfPath, $hia->getContractPdf($contractId));
+            $contract->update(['hia_pdf' => $pdfPath]);
+        } catch (\Throwable $pdfException) {
+            $pdfError = $pdfException->getMessage();
+            Log::warning('HIA contract PDF refresh failed after Zoho sync', ['hia_contract_id' => $contractId, 'message' => $pdfError]);
+        }
+
+        $hiaResult = [
+            'contract_id' => $contractId,
+            'template_id' => $hiaContract['TemplateId'] ?? null,
+            'pdf_path' => $pdfPath,
+            'sync_action' => $unavailableContractId ? 'created_from_unavailable' : ($hadExistingHiaContract ? 'updated' : 'created'),
+            'replaced_contract_id' => $unavailableContractId,
+            'pdf_error' => $pdfError,
+            'warnings' => $syncWarnings,
+        ];
 
 
         /*echo "Creating time extension<br>";
@@ -926,7 +1007,7 @@ class PagesController extends Controller
         */
 
         //$doc = CompanyDoc::find(113);
-        //$doc->emailRenewal(['fudge@jordan.net.au']);
+        //$doc->emailRenewal(['support@safeworksite.com.au']);
         /*
         echo "<b>Old Sites</b></br>";
         $sites = Site::all();
