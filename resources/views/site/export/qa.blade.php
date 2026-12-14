@@ -18,7 +18,7 @@
         $company = Auth::user()->company;
         $activeSites = $company->sitesQaSelect('1');
         $activeSiteOptions = count($activeSites) > 1 ? ['' => 'Select Site'] + $activeSites : $activeSites;
-        $allSites = $activeSites + $company->sitesQaSelect('0');
+        $allSites = $activeSites + $company->sitesQaSelect('0') + $company->sitesQaSelect('2');
         asort($allSites);
 
         $allSiteOptions = [];
@@ -47,7 +47,7 @@
                                     <div class="checkbox">
                                         <label>
                                             <input type="checkbox" id="include_completed">
-                                            Include completed sites
+                                            Include completed and maintenance sites
                                         </label>
                                     </div>
                                 </div>
