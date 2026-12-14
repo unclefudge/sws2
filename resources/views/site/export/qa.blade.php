@@ -14,6 +14,18 @@
 @stop
 
 @section('content')
+    @php
+        $company = Auth::user()->company;
+        $activeSites = $company->sitesQaSelect('1');
+        $activeSiteOptions = count($activeSites) > 1 ? ['' => 'Select Site'] + $activeSites : $activeSites;
+        $allSites = $activeSites + $company->sitesQaSelect('0');
+        asort($allSites);
+
+        $allSiteOptions = [];
+        foreach ($allSites as $id => $name) {
+            $allSiteOptions[] = ['id' => (string) $id, 'name' => $name];
+        }
+    @endphp
 
     <div class="page-content-inner">
         <div class="row">
@@ -31,7 +43,13 @@
                             <div class="row">
                                 <div class="col-md-3"><h4>QA Report by Site</h4></div>
                                 <div class="col-md-3">
-                                    <x-form.select name="site_id" :options="Auth::user()->company->sitesQaSelect('1', 'prompt')" id="site_id" plugin="select2" style="width:100%" placeholder="Select site"/>
+                                    <x-form.select name="site_id" :options="$activeSiteOptions" id="site_id" plugin="select2" style="width:100%" placeholder="Select site"/>
+                                    <div class="checkbox">
+                                        <label>
+                                            <input type="checkbox" id="include_completed">
+                                            Include completed sites
+                                        </label>
+                                    </div>
                                 </div>
                                 <div class="col-md-2">
                                     <button type="submit" class="btn green" name="export_site" value="true"> Generate PDF</button>
@@ -64,10 +82,35 @@
     <script src="/assets/pages/scripts/components-bootstrap-select.min.js" type="text/javascript"></script>
     <script>
         $(document).ready(function () {
-            /* Select2 */
-            $("#site_id").select2({
-                placeholder: "Select site",
+            const $siteSelect = $('#site_id');
+            const $includeCompleted = $('#include_completed');
+            const $activeOptions = $siteSelect.children().clone();
+            const allSiteOptions = {{ Illuminate\Support\Js::from($allSiteOptions) }};
+
+            $siteSelect.select2({
+                placeholder: 'Select site',
             });
+
+            function updateSiteOptions() {
+                const selectedSite = $siteSelect.val();
+
+                if ($includeCompleted.prop('checked')) {
+                    $siteSelect.empty().append(new Option('', ''));
+                    allSiteOptions.forEach(function (site) {
+                        $siteSelect.append(new Option(site.name, site.id));
+                    });
+                } else {
+                    $siteSelect.empty().append($activeOptions.clone());
+                }
+
+                $siteSelect.val(selectedSite || '').trigger('change');
+            }
+
+            $includeCompleted.on('change', updateSiteOptions);
+
+            if ($includeCompleted.prop('checked')) {
+                updateSiteOptions();
+            }
         });
     </script>
 @stop
