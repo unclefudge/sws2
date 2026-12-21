@@ -7,7 +7,7 @@ use Illuminate\Http\File;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Intervention\Image\Facades\Image;
+use Intervention\Image\Laravel\Facades\Image;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class FileBank
@@ -230,11 +230,8 @@ class FileBank
         if (!@exif_imagetype($path))
             return;
 
-        Image::make($path)
-            ->resize($maxWidth, null, function ($constraint) {
-                $constraint->aspectRatio();
-                $constraint->upsize();
-            })
+        Image::decode($path)
+            ->scaleDown(width: $maxWidth)
             ->save($path);
     }
 

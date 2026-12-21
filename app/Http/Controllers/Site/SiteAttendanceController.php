@@ -10,7 +10,7 @@ use DB;
 use Illuminate\Support\Facades\Auth;
 use Session;
 use Validator;
-use Yajra\Datatables\Datatables;
+use Yajra\DataTables\DataTables;
 
 class SiteAttendanceController extends Controller
 {

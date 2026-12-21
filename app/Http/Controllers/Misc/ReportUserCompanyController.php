@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Auth;
 use Mail;
 use nilsenj\Toastr\Facades\Toastr;
 use Session;
-use Yajra\Datatables\Datatables;
+use Yajra\DataTables\DataTables;
 
 class ReportUserCompanyController extends Controller
 {

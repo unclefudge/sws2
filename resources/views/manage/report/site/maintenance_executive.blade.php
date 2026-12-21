@@ -198,11 +198,11 @@
                                         <?php
                                         /*if ($main->assigned_super_at) {
                                             $assigned_at = \Carbon\Carbon::createFromFormat('d/m/Y H:i', $main->assigned_super_at->format('d/m/Y') . '00:00'); // Need to set assigned_at time to 00:00 so we don't add and extra 'half' day if reported at 9am but assigned at 10am next day
-                                            $assigned = $assigned_at->diffInWeekDays($main->reported);
+                                            $assigned = $assigned_at->diffInWeekDays($main->reported, true);
                                         } elseif ($main->status == 0 || $main->status == 3)
-                                            $assigned = $main->reported->diffInWeekDays($main->updated_at);
+                                            $assigned = $main->reported->diffInWeekDays($main->updated_at, true);
                                         elseif ($main->status == 1)
-                                            $assigned = $main->reported->diffInWeekDays($to);
+                                            $assigned = $main->reported->diffInWeekDays($to, true);
                                         $assigned_total = $assigned_total + $assigned;
                                         $counter ++;
                                         $assign_avg = $assigned_total / $counter;*/

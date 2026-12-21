@@ -282,7 +282,7 @@ class ScheduledOperationRegistry
             'weekdays' => $at->isWeekday(),
             'weekly' => in_array($at->dayOfWeekIso, $schedule['weekdays'], true),
             'fortnightly' => $at->dayOfWeekIso === $schedule['weekday']
-                && Carbon::parse($schedule['anchor'])->startOfDay()->diffInDays($at->copy()->startOfDay()) % 14 === 0,
+                && (int) Carbon::parse($schedule['anchor'])->startOfDay()->diffInDays($at->copy()->startOfDay(), true) % 14 === 0,
             'monthly_nth_weekday' => $at->dayOfWeekIso === $schedule['weekday']
                 && (int) ceil($at->day / 7) === $schedule['occurrence'],
             'monthly_last_weekday' => $at->dayOfWeekIso === $schedule['weekday']

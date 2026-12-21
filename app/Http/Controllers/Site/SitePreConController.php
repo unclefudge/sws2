@@ -15,7 +15,7 @@ use DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use nilsenj\Toastr\Facades\Toastr;
-use Yajra\Datatables\Datatables;
+use Yajra\DataTables\DataTables;
 
 class SitePreConController extends Controller
 {

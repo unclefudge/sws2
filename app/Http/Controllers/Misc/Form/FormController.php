@@ -24,11 +24,11 @@ use DB;
 use File;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
-use Intervention\Image\Facades\Image;
+use Intervention\Image\Laravel\Facades\Image;
 use Mail;
 use Session;
 use Validator;
-use Yajra\Datatables\Datatables;
+use Yajra\DataTables\DataTables;
 
 /**
  * Class FormController
@@ -626,7 +626,7 @@ class FormController extends Controller
         }
 
         // Rotate image
-        Image::make($tmpPath)->rotate($degrees)->save($tmpPath);
+        Image::decode($tmpPath)->rotate(-(float) $degrees)->save($tmpPath);
 
         // Stream back to FileBank (overwrite existing file)
         $stream = fopen($tmpPath, 'rb');

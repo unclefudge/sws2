@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Auth;
 use Mail;
 use nilsenj\Toastr\Facades\Toastr;
 use Validator;
-use Yajra\Datatables\Datatables;
+use Yajra\DataTables\DataTables;
 
 
 /**

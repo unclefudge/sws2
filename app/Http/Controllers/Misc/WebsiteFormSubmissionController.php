@@ -9,7 +9,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use nilsenj\Toastr\Facades\Toastr;
-use Yajra\Datatables\Datatables;
+use Yajra\DataTables\DataTables;
 
 class WebsiteFormSubmissionController extends Controller
 {

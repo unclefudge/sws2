@@ -45,23 +45,23 @@ class MaintenanceExecutiveReport implements ScheduledOperationHandler
         foreach ($allMaintenance as $maintenance) {
             if ($maintenance->created_at->gte($includedFrom)) {
                 $completedAt = (int)$maintenance->status === 1 ? $to : $maintenance->updated_at;
-                $totalCompleted += $maintenance->reported->diffInWeekDays($completedAt);
+                $totalCompleted += $maintenance->reported->diffInWeekDays($completedAt, true);
 
                 // Use midnight without reconstructing a malformed date string.
                 // This retains the original intention of avoiding an extra partial day.
                 $allocatedDays = 0;
-                if ($maintenance->assigned_super_at) $allocatedDays = $maintenance->assigned_super_at->copy()->startOfDay()->diffInWeekDays($maintenance->reported);
-                elseif (in_array((int)$maintenance->status, [0, 3], true)) $allocatedDays = $maintenance->reported->diffInWeekDays($maintenance->updated_at);
-                elseif ((int)$maintenance->status === 1) $allocatedDays = $maintenance->reported->diffInWeekDays($to);
+                if ($maintenance->assigned_super_at) $allocatedDays = $maintenance->assigned_super_at->copy()->startOfDay()->diffInWeekDays($maintenance->reported, true);
+                elseif (in_array((int)$maintenance->status, [0, 3], true)) $allocatedDays = $maintenance->reported->diffInWeekDays($maintenance->updated_at, true);
+                elseif ((int)$maintenance->status === 1) $allocatedDays = $maintenance->reported->diffInWeekDays($to, true);
                 $totalAllocated += $allocatedDays;
 
-                if ($maintenance->client_contacted) $totalContacted += $maintenance->client_contacted->diffInWeekDays($maintenance->reported);
-                elseif (in_array((int)$maintenance->status, [0, 3], true)) $totalContacted += $maintenance->reported->diffInWeekDays($maintenance->updated_at);
-                elseif ((int)$maintenance->status === 1) $totalContacted += $maintenance->reported->diffInWeekDays($to);
+                if ($maintenance->client_contacted) $totalContacted += $maintenance->client_contacted->diffInWeekDays($maintenance->reported, true);
+                elseif (in_array((int)$maintenance->status, [0, 3], true)) $totalContacted += $maintenance->reported->diffInWeekDays($maintenance->updated_at, true);
+                elseif ((int)$maintenance->status === 1) $totalContacted += $maintenance->reported->diffInWeekDays($to, true);
 
                 $appointmentFrom = $maintenance->client_appointment ?: $maintenance->reported;
-                if (in_array((int)$maintenance->status, [0, 3], true)) $totalAppointment += $appointmentFrom->diffInWeekDays($maintenance->updated_at);
-                elseif ((int)$maintenance->status === 1) $totalAppointment += $appointmentFrom->diffInWeekDays($to);
+                if (in_array((int)$maintenance->status, [0, 3], true)) $totalAppointment += $appointmentFrom->diffInWeekDays($maintenance->updated_at, true);
+                elseif ((int)$maintenance->status === 1) $totalAppointment += $appointmentFrom->diffInWeekDays($to, true);
                 $count++;
             } else {
                 $excluded++;

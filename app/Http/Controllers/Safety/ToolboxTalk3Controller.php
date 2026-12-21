@@ -20,7 +20,7 @@ use nilsenj\Toastr\Facades\Toastr;
 use PDF;
 use Session;
 use Validator;
-use Yajra\Datatables\Datatables;
+use Yajra\DataTables\DataTables;
 
 /**
  * Class ToolboxTalkController

@@ -183,11 +183,11 @@ return [
         /*
          * Ones I added
          */
-        Yajra\Datatables\DatatablesServiceProvider::class,
+        Yajra\DataTables\DataTablesServiceProvider::class,
         nilsenj\Toastr\ToastrServiceProvider::class,
         //UxWeb\SweetAlert\SweetAlertServiceProvider::class,  // no longer works with laravel 9
         RealRashid\SweetAlert\SweetAlertServiceProvider::class,
-        Intervention\Image\ImageServiceProvider::class,
+        Intervention\Image\Laravel\ServiceProvider::class,
         //Barryvdh\Snappy\ServiceProvider::class,   old version prior laravel 5.5
         Barryvdh\DomPDF\ServiceProvider::class,
         Spatie\Backup\BackupServiceProvider::class,
@@ -245,13 +245,13 @@ return [
         /*
         * Ones I added
         */
-        'Datatables' => Yajra\Datatables\Datatables::class,
+        'Datatables' => Yajra\DataTables\DataTables::class,
         'Toastr' => nilsenj\Toastr\Facades\Toastr::class,
         //'Alert' => UxWeb\SweetAlert\SweetAlert::class, no longer works with laravel 9
         'Alert' => RealRashid\SweetAlert\Facades\Alert::class,
-        'Image' => Intervention\Image\Facades\Image::class,
+        'Image' => Intervention\Image\Laravel\Facades\Image::class,
         //'PDF' => Barryvdh\Snappy\Facades\SnappyPdf::class,  older version prior laravel 5.5
-        'PDF' => Barryvdh\DomPDF\Facade::class,
+        'PDF' => Barryvdh\DomPDF\Facade\Pdf::class,
         'SnappyImage' => Barryvdh\Snappy\Facades\SnappyImage::class,
         'PDFMerger' => Webklex\PDFMerger\Facades\PDFMergerFacade::class
 

@@ -7,7 +7,7 @@ use App\Models\Site\SiteQa;
 use App\Models\Site\SiteQaCategory;
 use Illuminate\Support\Facades\Auth;
 use nilsenj\Toastr\Facades\Toastr;
-use Yajra\Datatables\Datatables;
+use Yajra\DataTables\DataTables;
 
 /**
  * Class SiteQaCategoryController

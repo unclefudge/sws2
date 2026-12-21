@@ -19,7 +19,7 @@ use App\Http\Requests;
 //use App\Http\Requests\Site\SiteAccidentRequest;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
-use Yajra\Datatables\Datatables;
+use Yajra\DataTables\DataTables;
 use nilsenj\Toastr\Facades\Toastr;
 use Carbon\Carbon;
 

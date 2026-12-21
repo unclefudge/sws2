@@ -77,18 +77,20 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
     {
         parent::boot();
 
-        if (Auth::check()) {
-            // create a event to happen on creating
-            static::creating(function ($table) {
-                $table->created_by = Auth::user()->id;
-                $table->updated_by = Auth::user()->id;
-            });
+        // Resolve the authenticated user when the event runs, not while
+        // the User model is booting (authentication may instantiate User).
+        static::creating(function ($table) {
+            if ($userId = Auth::id()) {
+                $table->created_by = $userId;
+                $table->updated_by = $userId;
+            }
+        });
 
-            // create a event to happen on updating
-            static::updating(function ($table) {
-                $table->updated_by = Auth::user()->id;
-            });
-        }
+        static::updating(function ($table) {
+            if ($userId = Auth::id()) {
+                $table->updated_by = $userId;
+            }
+        });
     }
 
     /**

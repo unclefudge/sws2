@@ -19,7 +19,7 @@ use Mail;
 use nilsenj\Toastr\Facades\Toastr;
 use Session;
 use Validator;
-use Yajra\Datatables\Datatables;
+use Yajra\DataTables\DataTables;
 
 class EquipmentTransferController extends Controller
 {

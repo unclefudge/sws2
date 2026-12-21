@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use PDF;
 use Session;
-use Yajra\Datatables\Datatables;
+use Yajra\DataTables\DataTables;
 
 
 class ReportController extends Controller
@@ -522,35 +522,35 @@ class ReportController extends Controller
         foreach ([$mains, $mains_old] as $mains_collect) {
             foreach ($mains_collect as $main) {
                 if ($main->created_at->gte(Carbon::createFromFormat('Y-m-d', '2021-05-01'))) {
-                    $days = ($main->status == 1) ? $main->reported->diffInWeekDays($to) : $main->reported->diffInWeekDays($main->updated_at);
+                    $days = ($main->status == 1) ? $main->reported->diffInWeekDays($to, true) : $main->reported->diffInWeekDays($main->updated_at, true);
                     $total_completed = $total_completed + $days;
 
                     // Avg Assigned Days
                     if ($main->assigned_super_at) {
                         $assigned_at = Carbon::createFromFormat('d/m/Y H:i', $main->assigned_super_at->format('d/m/Y') . '00:00'); // Need to set assigned_at time to 00:00 so we don't add and extra 'half' day if reported at 9am but assigned at 10am next day
-                        $assigned_days = $assigned_at->diffInWeekDays($main->reported);
+                        $assigned_days = $assigned_at->diffInWeekDays($main->reported, true);
                     } elseif ($main->status == 0 || $main->status == 3)
-                        $assigned_days = $main->reported->diffInWeekDays($main->updated_at);
+                        $assigned_days = $main->reported->diffInWeekDays($main->updated_at, true);
                     elseif ($main->status == 1)
-                        $assigned_days = $main->reported->diffInWeekDays($to);
+                        $assigned_days = $main->reported->diffInWeekDays($to, true);
 
                     //echo "id:$main->id s:$main->status c:$total_allocated d:$days " . $main->reported->format('d/m/y g:i') . ' - ' . ($main->assigned_at) ? $main->assigned_at->format('d/m/Y g:i') : '*' . "<br>";
                     $total_allocated = $total_allocated + $assigned_days;
 
                     // Avg Client Contacted Days
                     if ($main->client_contacted)
-                        $total_contacted = $total_contacted + $main->client_contacted->diffInWeekDays($main->reported);
+                        $total_contacted = $total_contacted + $main->client_contacted->diffInWeekDays($main->reported, true);
                     elseif ($main->status == 0 || $main->status == 3)
-                        $total_contacted = $total_contacted + $main->reported->diffInWeekDays($main->updated_at);
+                        $total_contacted = $total_contacted + $main->reported->diffInWeekDays($main->updated_at, true);
                     elseif ($main->status == 1)
-                        $total_contacted = $total_contacted + $main->reported->diffInWeekDays($to);
+                        $total_contacted = $total_contacted + $main->reported->diffInWeekDays($to, true);
 
                     // Avg Appointment to Completion Days
                     $appoint_from = ($main->client_appointment) ? $main->client_appointment : $main->reported;
                     if ($main->status == 0 || $main->status == 3)
-                        $total_appoint = $total_appoint + $appoint_from->diffInWeekDays($main->updated_at);
+                        $total_appoint = $total_appoint + $appoint_from->diffInWeekDays($main->updated_at, true);
                     elseif ($main->status == 1)
-                        $total_appoint = $total_appoint + $appoint_from->diffInWeekDays($to);
+                        $total_appoint = $total_appoint + $appoint_from->diffInWeekDays($to, true);
 
                     $count++;
                 } else {
@@ -818,7 +818,7 @@ class ReportController extends Controller
                 }
 
                 if (str_contains($line, '$start_monday ='))
-                    $day = (Carbon::createFromFormat('Y-m-d', '2020-10-26')->diffInDays(Carbon::now()) % 2 == 0)
+                    $day = ((int) Carbon::createFromFormat('Y-m-d', '2020-10-26')->diffInDays(Carbon::now(), true) % 2 == 0)
                         ? 'Fortnightly Monday'
                         : 'Fortnightly Monday (Off)';
 

@@ -1,183 +1,86 @@
 <?php
 
-return [
+$config = require base_path('vendor/spatie/laravel-backup/config/backup.php');
 
-    'backup' => [
+/*
+|--------------------------------------------------------------------------
+| SafeWorksite Backup Configuration
+|--------------------------------------------------------------------------
+*/
 
-        /*
-         * The name of this application. You can use this name to monitor
-         * the backups.
-         */
+// Backup name
+$config['backup']['name'] = config('app.name');
+
+// Files to include
+$config['backup']['source']['files']['include'] = [
+    base_path('app'),
+    base_path('bootstrap'),
+    base_path('config'),
+    base_path('database'),
+    base_path('routes'),
+    base_path('resources'),
+    base_path('composer.json'),
+    base_path('composer.lock'),
+];
+
+// Files to exclude
+$config['backup']['source']['files']['exclude'] = [
+    base_path('vendor'),
+    base_path('node_modules'),
+
+    // FileBank is stored in DigitalOcean Spaces
+    public_path('filebank'),
+
+    // Laravel caches
+    storage_path('framework/cache'),
+    storage_path('framework/sessions'),
+    storage_path('framework/views'),
+];
+
+$config['backup']['source']['files']['follow_links'] = false;
+$config['backup']['source']['files']['ignore_unreadable_directories'] = false;
+$config['backup']['source']['files']['relative_path'] = null;
+
+// Database backup
+$config['backup']['source']['databases'] = ['mysql'];
+$config['backup']['database_dump_compressor'] = null;
+
+// Backup destination
+$config['backup']['destination']['filename_prefix'] = '';
+$config['backup']['destination']['disks'] = ['backup_spaces'];
+
+// Notifications
+$config['notifications']['notifications'] = [
+    \Spatie\Backup\Notifications\Notifications\BackupHasFailedNotification::class => ['mail'],
+    \Spatie\Backup\Notifications\Notifications\UnhealthyBackupWasFoundNotification::class => ['mail'],
+    \Spatie\Backup\Notifications\Notifications\CleanupHasFailedNotification::class => ['mail'],
+    \Spatie\Backup\Notifications\Notifications\BackupWasSuccessfulNotification::class => [],
+    \Spatie\Backup\Notifications\Notifications\HealthyBackupWasFoundNotification::class => [],
+    \Spatie\Backup\Notifications\Notifications\CleanupWasSuccessfulNotification::class => [],
+];
+
+$config['notifications']['mail']['to'] = 'support@openhands.com.au';
+
+// Backup monitoring
+$config['monitor_backups'] = [
+    [
         'name' => config('app.name'),
-
-        'source' => [
-
-            'files' => [
-
-                /*
-                 * The list of directories and files that will be included in the backup.
-                 */
-                'include' => [
-                    base_path('app'),
-                    base_path('bootstrap'),
-                    base_path('config'),
-                    base_path('database'),
-                    base_path('routes'),
-                    base_path('resources'),
-                    base_path('composer.json'),
-                    base_path('composer.lock'),
-                ],
-
-                /*
-                 * These directories and files will be excluded from the backup.
-                 *
-                 * Directories used by the backup process will automatically be excluded.
-                 */
-                'exclude' => [
-                    base_path('vendor'),
-                    base_path('node_modules'),
-
-                    // Never back up FileBank (now lives in Spaces)
-                    public_path('filebank'),
-
-                    // Laravel caches
-                    storage_path('framework/cache'),
-                    storage_path('framework/sessions'),
-                    storage_path('framework/views'),
-                ],
-
-                /*
-                 * Determines if symlinks should be followed.
-                 */
-                'follow_links' => false,
-            ],
-
-            /*
-             * The names of the connections to the databases that should be backed up
-             * MySQL, PostgreSQL, SQLite and Mongo databases are supported.
-             */
-            'databases' => [
-                'mysql',
-            ],
-        ],
-
-        /*
-         * The database dump can be gzipped to decrease diskspace usage.
-         */
-        'gzip_database_dump' => false,
-
-        'destination' => [
-
-            /*
-             * The filename prefix used for the backup zip file.
-             */
-            'filename_prefix' => '',
-
-            /*
-             * The disk names on which the backups will be stored.
-             */
-            'disks' => [
-                'backup_spaces',
-            ],
-        ],
-    ],
-
-    /*
-     * You can get notified when specific events occur. Out of the box you can use 'mail' and 'slack'.
-     * For Slack you need to install guzzlehttp/guzzle.
-     *
-     * You can also use your own notification classes, just make sure the class is named after one of
-     * the `Spatie\Backup\Events` classes.
-     */
-    'notifications' => [
-
-        'notifications' => [
-            \Spatie\Backup\Notifications\Notifications\BackupHasFailedNotification::class => ['mail'],
-            \Spatie\Backup\Notifications\Notifications\UnhealthyBackupWasFoundNotification::class => ['mail'],
-            \Spatie\Backup\Notifications\Notifications\CleanupHasFailedNotification::class => ['mail'],
-            \Spatie\Backup\Notifications\Notifications\BackupWasSuccessfulNotification::class => [''],
-            \Spatie\Backup\Notifications\Notifications\HealthyBackupWasFoundNotification::class => [''],
-            \Spatie\Backup\Notifications\Notifications\CleanupWasSuccessfulNotification::class => [''],
-        ],
-
-        /*
-         * Here you can specify the notifiable to which the notifications should be sent. The default
-         * notifiable will use the variables specified in this config file.
-         */
-        'notifiable' => \Spatie\Backup\Notifications\Notifiable::class,
-
-        'mail' => [
-            'to' => 'support@openhands.com.au',
-        ],
-
-        'slack' => [
-            'webhook_url' => '',
-
-            /*
-             * If this is set to null the default channel of the webhook will be used.
-             */
-            'channel' => null,
-        ],
-    ],
-
-    /*
-     * Here you can specify which backups should be monitored.
-     * If a backup does not meet the specified requirements the
-     * UnHealthyBackupWasFound event will be fired.
-     */
-    'monitor_backups' => [
-        [
-            'name' => config('app.name'),
-            'disks' => ['backup_spaces'],
-            'newest_backups_should_not_be_older_than_days' => 1,
-            'storage_used_may_not_be_higher_than_megabytes' => 5000,
-        ],
-    ],
-
-    'cleanup' => [
-        /*
-         * The strategy that will be used to cleanup old backups. The default strategy
-         * will keep all backups for a certain amount of days. After that period only
-         * a daily backup will be kept. After that period only weekly backups will
-         * be kept and so on.
-         *
-         * No matter how you configure it the default strategy will never
-         * delete the newest backup.
-         */
-        'strategy' => \Spatie\Backup\Tasks\Cleanup\Strategies\DefaultStrategy::class,
-
-        'default_strategy' => [
-
-            /*
-             * The number of days for which backups must be kept.
-             */
-            'keep_all_backups_for_days' => 7,
-
-            /*
-             * The number of days for which daily backups must be kept.
-             */
-            'keep_daily_backups_for_days' => 10,
-
-            /*
-             * The number of weeks for which one weekly backup must be kept.
-             */
-            'keep_weekly_backups_for_weeks' => 5,
-
-            /*
-             * The number of months for which one monthly backup must be kept.
-             */
-            'keep_monthly_backups_for_months' => 12,
-
-            /*
-             * The number of years for which one yearly backup must be kept.
-             */
-            'keep_yearly_backups_for_years' => 3,
-
-            /*
-             * After cleaning up the backups remove the oldest backup until
-             * this amount of megabytes has been reached.
-             */
-            'delete_oldest_backups_when_using_more_megabytes_than' => 150000,   // 150Gb
+        'disks' => ['backup_spaces'],
+        'health_checks' => [
+            \Spatie\Backup\Tasks\Monitor\HealthChecks\MaximumAgeInDays::class => 1,
+            \Spatie\Backup\Tasks\Monitor\HealthChecks\MaximumStorageInMegabytes::class => 5000,
         ],
     ],
 ];
+
+// Backup retention
+$config['cleanup']['default_strategy'] = [
+    'keep_all_backups_for_days' => 7,
+    'keep_daily_backups_for_days' => 10,
+    'keep_weekly_backups_for_weeks' => 5,
+    'keep_monthly_backups_for_months' => 12,
+    'keep_yearly_backups_for_years' => 3,
+    'delete_oldest_backups_when_using_more_megabytes_than' => 150000,
+];
+
+return $config;

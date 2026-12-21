@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use nilsenj\Toastr\Facades\Toastr;
 use Session;
 use Validator;
-use Yajra\Datatables\Datatables;
+use Yajra\DataTables\DataTables;
 
 /**
  * Class SdsController

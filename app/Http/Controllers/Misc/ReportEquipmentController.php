@@ -19,7 +19,7 @@ use File;
 use Illuminate\Support\Facades\Auth;
 use PDF;
 use Session;
-use Yajra\Datatables\Datatables;
+use Yajra\DataTables\DataTables;
 
 class ReportEquipmentController extends Controller
 {

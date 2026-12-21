@@ -7,7 +7,7 @@ use App\Models\Misc\TemporaryFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Intervention\Image\Facades\Image;
+use Intervention\Image\Laravel\Facades\Image;
 
 class FileUploadController extends Controller
 {
@@ -44,11 +44,8 @@ class FileUploadController extends Controller
 
         // Resize images safely using filesystem path
         if (@exif_imagetype($absolutePath)) {
-            Image::make($absolutePath)
-                ->resize(1024, 1024, function ($constraint) {
-                    $constraint->aspectRatio();
-                    $constraint->upsize();
-                })
+            Image::decode($absolutePath)
+                ->scaleDown(width: 1024, height: 1024)
                 ->save($absolutePath);
         }
 

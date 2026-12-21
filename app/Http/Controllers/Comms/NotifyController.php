@@ -17,8 +17,8 @@ use App\Http\Requests;
 use App\Http\Requests\Comms\NotifyRequest;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
-use Intervention\Image\Facades\Image;
-use Yajra\Datatables\Datatables;
+use Intervention\Image\Laravel\Facades\Image;
+use Yajra\DataTables\DataTables;
 use nilsenj\Toastr\Facades\Toastr;
 use Carbon\Carbon;
 

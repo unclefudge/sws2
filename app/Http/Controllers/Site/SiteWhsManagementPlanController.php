@@ -23,7 +23,7 @@ use App\Http\Requests\Site\SiteAsbestosRequest;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
-use Yajra\Datatables\Datatables;
+use Yajra\DataTables\DataTables;
 use nilsenj\Toastr\Facades\Toastr;
 use Carbon\Carbon;
 use Webklex\PDFMerger\Facades\PDFMergerFacade as PDFMerger;

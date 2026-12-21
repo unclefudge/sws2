@@ -7,7 +7,7 @@ use App\Models\Site\SiteMaintenance;
 use App\Models\Site\SiteMaintenanceCategory;
 use Illuminate\Support\Facades\Auth;
 use nilsenj\Toastr\Facades\Toastr;
-use Yajra\Datatables\Datatables;
+use Yajra\DataTables\DataTables;
 
 /**
  * Class SiteMaintenanceCategoryController
