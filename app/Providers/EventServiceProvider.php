@@ -13,6 +13,12 @@ class EventServiceProvider extends ServiceProvider
      * @var array
      */
     protected $listen = [
+        \Spatie\Backup\Events\BackupHasFailed::class => [
+            \App\Services\Backups\BackupRunEvents::class,
+        ],
+        \Spatie\Backup\Events\CleanupHasFailed::class => [
+            \App\Services\Backups\BackupRunEvents::class,
+        ],
         'App\Events\Event' => [
             'App\Listeners\EventListener',
         ],

@@ -29,8 +29,10 @@ class Kernel extends ConsoleKernel
         // $schedule->command('inspire')->hourly();
         // $schedule->command('cache:prune-stale-tags')->hourly();
         if (app()->environment('prod')) {
-            $schedule->command('backup:clean -n')->weekly()->mondays()->at('00:01');
-            $schedule->command('backup:run -n')->daily()->at('00:02');
+            $schedule->command('sws:backup cleanup -n')->weekly()->mondays()->at('00:01');
+            $schedule->command('sws:backup backup -n')->daily()->at('00:02');
+            $schedule->command('sws:backup health -n')->dailyAt('01:10')->withoutOverlapping(30);
+            $schedule->command('sws:backup monitor -n')->everyFifteenMinutes()->withoutOverlapping(10);
             // Scheduled Operations / Reports
             $schedule->command('scheduled:dispatch')->everyMinute()->withoutOverlapping(10);
 

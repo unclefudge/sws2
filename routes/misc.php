@@ -84,6 +84,8 @@ Route::get('/manage/report/nightly', '\App\Http\Controllers\Misc\ReportControlle
 Route::get('/manage/report/zoho', '\App\Http\Controllers\Misc\ReportController@zoho');
 Route::get('/manage/report/cronjobs', '\App\Http\Controllers\Misc\ReportController@cronjobs');
 Route::get('/manage/report/cronjobs/execute/{method}', '\App\Http\Controllers\Misc\ReportController@cronjobsExecute');
+Route::get('/manage/report/backups', [\App\Http\Controllers\Misc\SystemBackupsController::class, 'index'])->name('system-backups.index');
+Route::get('/manage/report/backups/download/{archive}', [\App\Http\Controllers\Misc\SystemBackupsController::class, 'download'])->name('system-backups.download');
 Route::get('/manage/scheduled-operations', [\App\Http\Controllers\Misc\ScheduledOperationsController::class, 'index'])->name('scheduled-operations.index');
 Route::get('/manage/scheduled-operations/messages/{message}', [\App\Http\Controllers\Misc\ScheduledOperationsController::class, 'messagePreview'])->name('scheduled-operations.message-preview');
 Route::get('/settings/scheduled-reports/messages/{message}', [\App\Http\Controllers\Misc\ScheduledOperationsController::class, 'clientMessagePreview'])->name('scheduled-reports.message-preview');
