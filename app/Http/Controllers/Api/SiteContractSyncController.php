@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\HiaRefreshContractPdf;
 use App\Models\Company\Company;
 use App\Models\Site\Site;
 use App\Models\Site\SiteContract;
@@ -11,7 +12,6 @@ use App\Services\Hia\HiaContractService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 
 class SiteContractSyncController extends Controller
 {
@@ -125,6 +125,8 @@ class SiteContractSyncController extends Controller
                     'hia_contract_id' => $contractId,
                     'hia_template_id' => $hiaContract['TemplateId'] ?? null,
                     'hia_xml' => $hiaContract['Source'] ?? null,
+                    // Do not expose a previous PDF as the newly synchronised contract.
+                    'hia_pdf' => null,
                 ];
 
                 if ($unavailableContractId) {
@@ -132,26 +134,43 @@ class SiteContractSyncController extends Controller
                     $updateData['notes'] = trim(implode("\n", array_filter([$contract->notes, $auditNote])));
                 }
 
-                // Save the confirmed HIA ID before fetching its PDF. If the PDF call
-                // fails, a retry updates this contract instead of creating a duplicate.
+                // Save the confirmed HIA ID before queueing its PDF.
+                // A subsequent retry will update this HIA contract rather than create another.
                 $contract->update($updateData);
 
-                $pdfPath = null;
                 $pdfError = null;
+                $pdfStatus = 'queued';
 
                 try {
-                    $pdfPath = "site/{$site->id}/contracts/hia-contract-{$contractId}.pdf";
-                    Storage::disk('local')->put($pdfPath, $hia->getContractPdf($contractId));
-                    $contract->update(['hia_pdf' => $pdfPath]);
+                    $connection = config('queue.default');
+                    $driver = config("queue.connections.{$connection}.driver");
+
+                    if (!in_array($driver, ['database', 'redis', 'sqs', 'beanstalkd'], true)) {
+                        throw new \RuntimeException('The PDF refresh requires an asynchronous queue connection.');
+                    }
+
+                    // Pass the expected XML revision so an obsolete job cannot publish an old PDF.
+                    HiaRefreshContractPdf::dispatch(
+                        (int) $contract->id,
+                        (int) $site->id,
+                        $contractId,
+                        hash('sha256', (string) $contract->hia_xml),
+                    )->onConnection($connection)->afterCommit();
                 } catch (\Throwable $pdfException) {
-                    $pdfError = $pdfException->getMessage();
-                    Log::warning('HIA contract PDF refresh failed after Zoho sync', ['hia_contract_id' => $contractId, 'message' => $pdfError]);
+                    $pdfStatus = 'queue_failed';
+                    $pdfError = 'Unable to queue the HIA contract PDF refresh.';
+                    Log::warning('HIA contract PDF queue dispatch failed after Zoho sync', [
+                        'hia_contract_id' => $contractId,
+                        'site_contract_id' => $contract->id,
+                        'exception' => get_class($pdfException),
+                    ]);
                 }
 
                 $hiaResult = [
                     'contract_id' => $contractId,
                     'template_id' => $hiaContract['TemplateId'] ?? null,
-                    'pdf_path' => $pdfPath,
+                    'pdf_path' => null,
+                    'pdf_status' => $pdfStatus,
                     'sync_action' => $unavailableContractId ? 'created_from_unavailable' : ($hadExistingHiaContract ? 'updated' : 'created'),
                     'replaced_contract_id' => $unavailableContractId,
                     'pdf_error' => $pdfError,
@@ -168,7 +187,9 @@ class SiteContractSyncController extends Controller
             : "{$action}d HIA contract";
 
         if (!empty($hiaResult['pdf_error'])) {
-            $message .= '. Contract saved, but PDF refresh failed';
+            $message .= '. Contract saved, but PDF refresh could not be queued';
+        } elseif (($hiaResult['pdf_status'] ?? null) === 'queued') {
+            $message .= '. PDF refresh queued';
         }
 
         if (!empty($hiaResult['warnings'])) {
