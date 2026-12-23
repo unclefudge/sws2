@@ -718,7 +718,7 @@ class WebsiteEnquiryController extends Controller
             $bcc = ['noah@focusedgrowth.com.au', 'ivan@focusedgrowth.com.au'];
 
             try {
-                Mail::to($validated['email'])->bcc($bcc)->send(new RequestDesignerSubmitted([
+                Mail::mailer(config('mail.capecod_mailer'))->to($validated['email'])->bcc($bcc)->send(new RequestDesignerSubmitted([
                     'name' => $validated['full_name'],
                     'mobile' => $validated['contact_numbers'],
                     'email' => $validated['email'],

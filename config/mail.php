@@ -1,22 +1,66 @@
 <?php
 
+// Preserve the legacy environment variable used by the existing installations.
+$defaultMailer = env('MAIL_DRIVER', env('MAIL_MAILER', 'mailgun'));
+
 return [
 
     /*
     |--------------------------------------------------------------------------
-    | Mail Driver
+    | Default Mailer and Additional Sending Domains
     |--------------------------------------------------------------------------
     |
-    | Laravel supports both SMTP and PHP's "mail" function as drivers for the
-    | sending of e-mail. You may specify which one you're using throughout
-    | your application here. By default, Laravel is setup for SMTP mail.
-    |
-    | Supported: "smtp", "sendmail", "mailgun", "mandrill", "ses",
-    |            "sparkpost", "log", "array"
+    | Use named mailers so the two Mailgun domains remain independent.
+    | Do not set the deprecated top-level 'driver' option: it overrides
+    | named mailer configuration in Laravel's MailManager.
     |
     */
 
-    'driver' => env('MAIL_DRIVER', 'mailgun'),
+    'default' => $defaultMailer,
+
+    // Respect log/array/SMTP settings in local or test environments. Only a
+    // Mailgun installation needs a second Mailgun domain.
+    'capecod_mailer' => $defaultMailer === 'mailgun' ? 'mailgun_capecod' : $defaultMailer,
+
+    'mailers' => [
+        'mailgun' => [
+            'transport' => 'mailgun',
+            // The default sender continues using services.mailgun unchanged.
+        ],
+
+        'mailgun_capecod' => [
+            'transport' => 'mailgun',
+            'domain' => env('MAILGUN_CAPECOD_DOMAIN', 'mg.capecod.com.au'),
+            // A separate domain key is optional. The existing API key was
+            // already confirmed to send through mg.capecod.com.au.
+            // An empty value fails authentication rather than causing Laravel
+            // to fall back to the ordinary SafeWorksite sending domain.
+            'secret' => env('MAILGUN_CAPECOD_SECRET', env('MAILGUN_SECRET')) ?? '',
+            'endpoint' => env('MAILGUN_CAPECOD_ENDPOINT'),
+        ],
+
+        'smtp' => [
+            'transport' => 'smtp',
+            'scheme' => env('MAIL_SCHEME', env('MAIL_ENCRYPTION', 'tls') === 'ssl' ? 'smtps' : null),
+            'host' => env('MAIL_HOST', 'smtp.mailgun.org'),
+            'port' => env('MAIL_PORT', 587),
+            'username' => env('MAIL_USERNAME'),
+            'password' => env('MAIL_PASSWORD'),
+        ],
+
+        'sendmail' => [
+            'transport' => 'sendmail',
+            'path' => '/usr/sbin/sendmail -bs',
+        ],
+
+        'ses' => ['transport' => 'ses'],
+        'postmark' => ['transport' => 'postmark'],
+        'resend' => ['transport' => 'resend'],
+        'log' => ['transport' => 'log', 'channel' => env('MAIL_LOG_CHANNEL')],
+        'array' => ['transport' => 'array'],
+        'failover' => ['transport' => 'failover', 'mailers' => ['smtp', 'log'], 'retry_after' => 60],
+        'roundrobin' => ['transport' => 'roundrobin', 'mailers' => ['ses', 'postmark'], 'retry_after' => 60],
+    ],
 
     /*
     |--------------------------------------------------------------------------

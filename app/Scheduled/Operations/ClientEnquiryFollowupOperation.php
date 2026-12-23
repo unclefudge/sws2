@@ -39,7 +39,7 @@ class ClientEnquiryFollowupOperation implements ScheduledOperationHandler
 
         foreach ($enquiries as $enquiry) {
             if ($enquiry->email && validEmail($enquiry->email)) {
-                $this->mailer->send(new \App\Mail\Misc\ClientEnquiryFollowup($enquiry));
+                $this->mailer->send(new \App\Mail\Misc\ClientEnquiryFollowup($enquiry), mailer: config('mail.capecod_mailer'));
                 $enquiry->status = 'step1 followup';
                 $sent++;
             } else {

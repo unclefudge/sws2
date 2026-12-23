@@ -14,7 +14,7 @@ class ScheduledReportMailer
     {
     }
 
-    public function send(Mailable $mailable, array $dynamicRecipients = []): void
+    public function send(Mailable $mailable, array $dynamicRecipients = [], ?string $mailer = null): void
     {
         foreach (collect($dynamicRecipients)
             ->filter(fn($recipient) => !empty($recipient['email']))
@@ -25,7 +25,7 @@ class ScheduledReportMailer
 
         $this->context->run(
             $dynamicRecipients,
-            fn() => $mailable->send(app('mailer'))
+            fn() => $mailable->send($mailer === null ? app('mailer') : app('mail.manager')->mailer($mailer))
         );
     }
 }
