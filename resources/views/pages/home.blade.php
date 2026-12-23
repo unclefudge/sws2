@@ -196,7 +196,7 @@
                 <div class="portlet-title">
                     <div class="caption">
                         <i class="fa fa-list-alt font-dark"></i>
-                        <span class="caption-subject font-dark bold uppercase">Outstanding Tasks</span>
+                        <span class="caption-subject font-dark bold uppercase">Outstanding Tasks.</span>
                         <span class="caption-helper hidden-sm hidden-xs">Please complete these tasks</span>
                     </div>
                     <div class="actions">
